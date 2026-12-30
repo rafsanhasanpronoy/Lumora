@@ -28,3 +28,12 @@
 @media(prefers-reduced-motion:reduce){
   .flying,.hands,.left{animation:none!important}
 }
+
+
+/* Atmospheric lantern depth and a restrained release-stage composition */
+.sky,.release{isolation:isolate;overflow:hidden}
+.night{display:block;object-fit:cover}
+.flying{position:absolute;transform-origin:50% 85%;filter:drop-shadow(0 0 22px #ffb65b35);will-change:transform,opacity}
+.hands{position:absolute;left:50%;bottom:0;width:min(360px,72vw);height:auto;transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 -5px 18px #e5a36a18)}
+@media(max-width:760px){.flying{filter:drop-shadow(0 0 16px #ffb65b2b)}.hands{width:min(300px,82vw)}}
+@media(prefers-reduced-motion:reduce){.flying,.hands{will-change:auto}}
