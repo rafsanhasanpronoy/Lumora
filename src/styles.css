@@ -270,3 +270,36 @@ dialog:has(.composer){
   }
   .post-release-actions button{width:100%;min-height:48px}
 }
+
+
+/* Fix utility controls: anchor them as a compact top-right toolbar.
+   Explicitly clear bottom/left so fixed positioning cannot stretch vertically. */
+.tools{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top) + .75rem)!important;
+  right:calc(env(safe-area-inset-right) + .85rem)!important;
+  bottom:auto!important;
+  left:auto!important;
+  width:max-content!important;
+  height:auto!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:.3rem!important;
+  z-index:50!important;
+}
+.tools button{flex:0 0 auto}
+@media(max-width:760px){
+  .tools{
+    top:calc(env(safe-area-inset-top) + .45rem)!important;
+    right:calc(env(safe-area-inset-right) + .55rem)!important;
+    bottom:auto!important;
+    left:auto!important;
+    width:max-content!important;
+    height:auto!important;
+    max-width:calc(100vw - 1rem);
+    flex-wrap:nowrap!important;
+  }
+}
