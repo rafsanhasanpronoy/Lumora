@@ -10,7 +10,8 @@ export default function Home({ onRelease, t, online }: { onRelease: () => void; 
   const left = Math.floor((MIDNIGHT - now) / 1000)
   const two = (n: number) => String(n).padStart(2, '0')
 
-  return <section className="home">
+  return <>
+    <section className="home">
     <div className="home-sky" aria-hidden="true">
       <div className="moon" />
       <div className="distant-ridge" />
@@ -63,4 +64,5 @@ export default function Home({ onRelease, t, online }: { onRelease: () => void; 
       <button className="ritual-cta" onClick={onRelease}>{t('Begin your moment', 'আপনার মুহূর্তটি শুরু করুন')} <span aria-hidden="true">↗</span></button>
     </div>
   </section>
+  </>
 }
