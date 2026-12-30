@@ -18,6 +18,7 @@ export default function App() {
   const [stage, setStage] = useState<'home' | 'releasing' | 'sky'>('home')
   const [list, setList] = useState<Lantern[]>([])
   const [total, setTotal] = useState(0)
+  const [online, setOnline] = useState(0)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -34,6 +35,39 @@ export default function App() {
     const { data, count } = await supabase.from('lanterns').select('id,style', { count: 'exact' }).order('created_at', { ascending: false }).limit(50)
     if (data) { setList(data); setTotal(count ?? data.length) }
   }
+  // Public Presence channel: only a short-lived session key and online flag are shared.
+  useEffect(() => {
+    if (!supabase) return
+    let sessionKey = ''
+    try {
+      const storageKey = 'lumora_presence_session'
+      sessionKey = sessionStorage.getItem(storageKey) || ''
+      if (!sessionKey) {
+        sessionKey = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `session-${Date.now()}-${Math.random().toString(36).slice(2)}`
+        sessionStorage.setItem(storageKey, sessionKey)
+      }
+    } catch {
+      sessionKey = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `session-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    }
+    const visitors = supabase.channel('lumora:visitors', { config: { presence: { key: sessionKey } } })
+    const updateCount = () => setOnline(Object.keys(visitors.presenceState()).length)
+    visitors
+      .on('presence', { event: 'sync' }, updateCount)
+      .on('presence', { event: 'join' }, updateCount)
+      .on('presence', { event: 'leave' }, updateCount)
+      .subscribe(async status => {
+        if (status === 'SUBSCRIBED') {
+          await visitors.track({ online: true })
+          updateCount()
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          setOnline(0)
+        }
+      })
+    return () => {
+      void visitors.untrack()
+      void supabase!.removeChannel(visitors)
+    }
+  }, [])
   useEffect(() => {
     if (!supabase) return
     const sky = supabase.channel('sky', { config: { private: true } })
@@ -73,10 +107,11 @@ export default function App() {
       <button aria-pressed={audio} onClick={() => { setSound(!audio); setAudio(!audio) }}>{audio ? t('Sound on', 'শব্দ চালু') : t('Sound off', 'শব্দ বন্ধ')}</button>
     </div>
     {stage === 'sky' && <Sky styles={list.map(l => l.style)} />}
-    {stage === 'releasing' ? <Release style={sent} /> : stage === 'home' ? <Home t={t} onRelease={() => { setNote(''); dialog.current?.showModal() }} /> : <section className="hero">
+    {stage === 'releasing' ? <Release style={sent} /> : stage === 'home' ? <Home t={t} online={online} onRelease={() => { setNote(''); dialog.current?.showModal() }} /> : <section className="hero">
       
       <p className="count-big">{total.toLocaleString(bn ? 'bn-BD' : 'en')} {t(total === 1 ? 'Fanush released' : 'Fanushes released', 'টি ফানুস উড়েছে')}</p>
       <p>{t('Your words are now part of the sky.', 'আপনার কথা এখন আকাশের অংশ।')}</p>
+      <p className="online-count"><span />{online.toLocaleString(bn ? 'bn-BD' : 'en')} {t('here now', 'জন এখন অনলাইনে')}</p>
       <div className="actions">
       <button onClick={() => { setNote(''); dialog.current?.showModal() }}>{t('Release another', 'আরেকটি ওড়ান')}</button>
       <button className="ghost" onClick={() => saveCard(sent, t)}>{t('Save keepsake card', 'স্মৃতি কার্ড সেভ করুন')}</button>
