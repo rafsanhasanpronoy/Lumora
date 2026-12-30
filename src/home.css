@@ -175,3 +175,45 @@
   .home h1{font-size:clamp(2.8rem,9vh,4.2rem)}
   .home-footer{margin-top:1rem}
 }
+
+
+/* Final mobile composition: reserve space for the utility controls and keep the full scene scrollable */
+@media(max-width:760px){
+  .home{min-height:100svh;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+  .home-header{padding-top:3.1rem;gap:.6rem}
+  .home-header nav{min-width:0}
+  .home-content{min-width:0}
+  .home-footer{padding-bottom:max(.5rem,env(safe-area-inset-bottom))}
+  .home .cta{min-height:50px}
+  .home .nav-link,.home .nav-cta{min-height:44px}
+  .home-lantern{will-change:transform}
+}
+@media(max-width:420px){
+  .home-header{padding-top:3.15rem}
+  .home-header nav{gap:.4rem}
+  .home .nav-link{font-size:.56rem;letter-spacing:.04em}
+  .home .nav-cta{font-size:.56rem;letter-spacing:.04em}
+  .home-content{padding-top:clamp(1.7rem,4svh,2.5rem);padding-bottom:clamp(1.8rem,4svh,2.6rem)}
+  .home h1{font-size:clamp(3.05rem,14.5vw,4.1rem);line-height:.88}
+  .home-copy{font-size:.84rem;line-height:1.68}
+  .privacy-note{font-size:.66rem}
+  .home-footer{gap:.5rem;padding-top:.7rem}
+}
+@media(max-width:350px){
+  .home-header nav{gap:.2rem}
+  .home .nav-link{padding-inline:.15rem}
+  .home .nav-cta{padding-inline:.55rem}
+  .home h1{font-size:3rem}
+  .home .cta{font-size:.59rem;padding-inline:.65rem}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+  .home{display:grid;grid-template-rows:auto 1fr auto;gap:.6rem}
+  .home-header{padding-top:2.8rem}
+  .home-content{padding:.6rem 0;max-width:55%;margin:auto 0}
+  .home h1{font-size:clamp(2.6rem,10vh,4rem);margin-bottom:.7rem}
+  .home-copy{font-size:.72rem;line-height:1.5;margin-bottom:.8rem}
+  .home-footer{display:flex;flex-wrap:wrap;gap:.7rem}
+  .home-footer .footer-manifesto{font-size:.85rem}
+  .moon{right:17%;top:14%;width:4rem}
+}
+@media(prefers-reduced-motion:reduce){.home-lantern{will-change:auto}}
