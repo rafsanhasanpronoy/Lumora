@@ -56,34 +56,57 @@ export function Fanush({ style, className = '' }: { style: number; className?: s
 
 function backdrop(w: number, h: number, compact = false) {
   const c = canvas(w, h), x = c.getContext('2d')!, r = rng(42), u = Math.max(.55, Math.min(w / 1200, 1.6))
-  const sky = x.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#040b18'); sky.addColorStop(.6, '#0b2539'); sky.addColorStop(.85, '#17333b')
+  const sky = x.createLinearGradient(0, 0, 0, h)
+  sky.addColorStop(0, '#030813'); sky.addColorStop(.38, '#091726'); sky.addColorStop(.7, '#142b3a'); sky.addColorStop(.88, '#243b43'); sky.addColorStop(1, '#07121c')
   x.fillStyle = sky; x.fillRect(0, 0, w, h)
-  const way = (t: number, spread: number) => [w * (.4 + t * .22) + (r() - .5) * spread, h * t * .85 + (r() - .5) * spread] as const
-  for (let i = 0; i < (compact ? 90 : 260); i++) { const [a, b] = way(r(), 130 * u); radial(x, a, b, (15 + r() * 55) * u, ['#7f9fb814', '#c9ad9212', '#4a6f9516'][i % 3]) }
-  for (let i = 0; i < (compact ? 32 : 90); i++) { const [a, b] = way(r(), 60 * u); radial(x, a, b, (6 + r() * 24) * u, '#06101c55') }
-  for (let i = 0; i < (compact ? 560 : 2600); i++) {
-    const [a, b] = i < 1400 ? way(r(), 260 * u * r()) : [r() * w, r() * h * .85]
-    x.globalAlpha = .2 + r() * .7; x.fillStyle = r() > .85 ? '#ffe3c2' : '#e8f0ff'
-    const s = r() > .985 ? 2.2 : .4 + r(); x.fillRect(a, b, s, s)
+  radial(x, w * .76, h * .23, Math.min(w, h) * .48, '#a9c5d018')
+  radial(x, w * .76, h * .23, Math.min(w, h) * .2, '#d6d8d01a')
+  for (let i = 0; i < (compact ? 150 : 430); i++) {
+    const px = r() * w, py = r() * h * .66
+    x.globalAlpha = .16 + r() * .58; x.fillStyle = r() > .88 ? '#f6d9b4' : '#dce8f2'
+    const s = r() > .99 ? 1.8 : .35 + r() * .8; x.fillRect(px, py, s, s)
   }
   x.globalAlpha = 1
-  const shore = h * .84
-  const layers = [['#122c3a', .74, 26, 170], ['#0b1e29', .785, 18, 110], ['#050f16', .825, 8, 60]] as const
-  layers.forEach(([color, base, amp, wave], n) => {
-    const y = (px: number) => h * base + Math.sin(px / wave + n * 2) * amp + Math.sin(px / (wave * .37) + n) * amp * .35
-    x.fillStyle = color; x.beginPath(); x.moveTo(0, shore); for (let px = 0; px <= w + 6; px += 6) x.lineTo(px, y(px)); x.lineTo(w, shore); x.fill()
-    if (n === 2) for (let px = 0; px < w; px += 4 + r() * 7) {
-      const tall = (5 + r() * 18) * u
-      x.beginPath(); x.moveTo(px - tall * .18, y(px) + 2); x.lineTo(px, y(px) - tall); x.lineTo(px + tall * .18, y(px) + 2); x.fill()
+  const cloud = (cx: number, cy: number, rx: number, ry: number, opacity: number, warm = false) => {
+    x.save(); x.globalAlpha = opacity; x.filter = `blur(${Math.max(7, 15 * u)}px)`
+    const g = x.createLinearGradient(cx, cy - ry, cx, cy + ry)
+    g.addColorStop(0, warm ? '#d4b18a00' : '#9db4c900')
+    g.addColorStop(.35, warm ? '#bda88b35' : '#91aabe38')
+    g.addColorStop(.72, warm ? '#7b716b2b' : '#425b7038')
+    g.addColorStop(1, '#09152200')
+    x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); x.fill(); x.restore()
+  }
+  const cloudRows = compact ? 5 : 9
+  for (let row = 0; row < cloudRows; row++) {
+    const y = h * (.25 + row * .065) + (r() - .5) * h * .045, count = compact ? 4 : 7
+    for (let i = 0; i < count; i++) {
+      const cx = (i / (count - 1)) * w + (r() - .5) * w * .12
+      cloud(cx, y + (r() - .5) * h * .055, w * (.12 + r() * .13), h * (.025 + r() * .035), .18 + r() * .16, row > cloudRows - 3)
     }
-    radial(x, w * (.25 + n * .25), h * base + 20, w * .3, '#6f93a314')
-  })
-  const water = x.createLinearGradient(0, shore, 0, h); water.addColorStop(0, '#102a38'); water.addColorStop(1, '#030a12')
-  x.fillStyle = water; x.fillRect(0, shore, w, h - shore)
-  for (let n = 0; n < (compact ? 36 : 160); n++) { x.fillStyle = r() > .9 ? '#ffd9a022' : '#a8c4d418'; x.fillRect(r() * w, shore + r() * (h - shore), 8 + r() * 50, 1) }
+  }
+  cloud(w * .08, h * .72, w * .38, h * .075, .32)
+  cloud(w * .92, h * .68, w * .4, h * .08, .3, true)
+  cloud(w * .48, h * .82, w * .55, h * .065, .22)
+  const horizon = h * .855
+  const haze = x.createLinearGradient(0, horizon - h * .12, 0, horizon + h * .04)
+  haze.addColorStop(0, '#9bb0ae00'); haze.addColorStop(.65, '#9bb0ae12'); haze.addColorStop(1, '#101e27aa')
+  x.fillStyle = haze; x.fillRect(0, horizon - h * .12, w, h * .16)
+  x.fillStyle = '#07121b'; x.beginPath(); x.moveTo(0, horizon)
+  for (let px = 0; px <= w + 8; px += 8) {
+    const ridge = horizon + Math.sin(px / (150 * u)) * 7 * u + Math.sin(px / (43 * u)) * 3 * u
+    x.lineTo(px, ridge - (r() > .76 ? r() * 17 * u : 0))
+  }
+  x.lineTo(w, h); x.lineTo(0, h); x.closePath(); x.fill()
+  for (let i = 0; i < (compact ? 12 : 28); i++) {
+    const px = r() * w, py = horizon + 5 + r() * h * .045
+    radial(x, px, py, 5 + r() * 8, r() > .5 ? '#e8b77a20' : '#a8c9d018')
+    x.fillStyle = '#f1c98a55'; x.fillRect(px, py, 1, 1)
+  }
+  const ground = x.createLinearGradient(0, horizon, 0, h)
+  ground.addColorStop(0, '#101f28'); ground.addColorStop(1, '#030911')
+  x.fillStyle = ground; x.fillRect(0, horizon, w, h - horizon)
   return c
 }
-
 type SkyLantern = { id: string; style: number; seed: number; created_at: string }
 
 function Night({ lanterns, className = '' }: { lanterns: SkyLantern[]; className?: string }) {
