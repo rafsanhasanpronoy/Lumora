@@ -16,3 +16,32 @@ main[lang=bn] .home h1{font:600 clamp(2.8rem,9vw,7rem)/1.3 'Hind Siliguri',sans-
 @keyframes words{0%{opacity:0;transform:translateY(24px);filter:blur(8px)}20%,75%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-24px);filter:blur(8px)}}
 .actions{position:fixed;left:0;right:0;bottom:1.5rem;display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem;padding:0 1rem}
 @media (max-width:700px){.actions{bottom:6.5rem}}
+
+/* Optional ambient audio control: quiet, compact and consistent with the LUMORA palette */
+.tools .ambience-toggle{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.38rem;
+  min-height:40px;
+  padding:.45rem .7rem;
+  border:1px solid #d8c39a30;
+  border-radius:999px;
+  color:#d6c7ad;
+  background:#0713219c;
+  font-size:.69rem;
+  letter-spacing:.035em;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.tools .ambience-toggle[aria-pressed=true]{
+  color:#f2d6a8;
+  border-color:#d8b77b88;
+  background:#b58a4b20;
+}
+.tools .ambience-toggle span{font-size:.95rem;line-height:1}
+@media(max-width:760px){
+  .tools .ambience-toggle{min-height:40px;padding:.42rem .58rem;font-size:.65rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .tools .ambience-toggle{transition:none}
+}
