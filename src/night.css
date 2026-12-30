@@ -85,3 +85,45 @@
   .release>.night,.release::before,.release::after,.release .flying{animation:none!important}
   .release>.night{transform:none}
 }
+
+
+/* Slow, buoyant fanush flight and a more natural night atmosphere. */
+.release>.night{animation-duration:13s!important}
+.release .flying{
+  left:50%;transform:translateX(-50%);
+  animation-name:lumora-slow-rise,lantern-breath;
+  animation-duration:12.5s,2.8s;
+  animation-timing-function:cubic-bezier(.38,.02,.32,1),ease-in-out;
+  animation-fill-mode:both,both;animation-iteration-count:1,infinite;
+}
+.release .hands,.release .left{animation-duration:12.5s}
+.release::before{
+  background:
+    radial-gradient(ellipse at 76% 22%,#c4d5df18 0,transparent 30%),
+    radial-gradient(ellipse at 12% 66%,#8199a51c 0,transparent 42%),
+    radial-gradient(ellipse at 88% 70%,#c0a58a13 0,transparent 38%),
+    linear-gradient(180deg,transparent 38%,#02071055 100%);
+  filter:blur(20px);
+}
+@keyframes lumora-slow-rise{
+  0%{translate:0 58vh;opacity:0;scale:.94}
+  9%{translate:0 0;opacity:1;scale:1}
+  25%{translate:-1.2vw -7vh;opacity:1;scale:1}
+  48%{translate:1.1vw -27vh;opacity:1;scale:.91}
+  72%{translate:-.8vw -52vh;opacity:1;scale:.78}
+  100%{translate:1.4vw -88vh;opacity:.78;scale:.58}
+}
+@media(max-width:760px){
+  .release .flying{left:50%;transform:translateX(-50%)}
+  @keyframes lumora-slow-rise{
+    0%{translate:0 58vh;opacity:0;scale:.94}
+    9%{translate:0 0;opacity:1;scale:1}
+    25%{translate:-1vw -6vh;opacity:1;scale:1}
+    48%{translate:1vw -24vh;opacity:1;scale:.9}
+    72%{translate:-.8vw -48vh;opacity:1;scale:.76}
+    100%{translate:1vw -82vh;opacity:.78;scale:.56}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .release .flying{animation:none!important;translate:0 0;opacity:1}
+}
