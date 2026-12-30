@@ -224,7 +224,7 @@ function CameraDrift() {
 
 export function SkyScene({ styles = [], home = false }: { styles?: number[]; home?: boolean }) {
   const count = home ? 13 : Math.max(18, Math.min(styles.length, 70))
-  const lanternStyles = home ? Array.from({ length: count }, (_, i) => [0, 5, 2, 8][i % 4]) : styles
+  const lanternStyles = home ? Array.from({ length: count }, (_, i) => [0, 5, 2, 8][i % 4]) : (styles.length ? styles : Array.from({ length: count }, (_, i) => [0, 5, 2, 8][i % 4]))
   return <div className={home ? 'scene3d scene3d-home' : 'scene3d'} aria-hidden="true">
     <Canvas camera={{ position: [0, 2.1, 10], fov: 48 }} dpr={[1, 1.6]} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => gl.setClearColor('#071426', 1)}>
       <color attach="background" args={['#071426']} />
