@@ -112,7 +112,7 @@ export default function App() {
     <Celebration />
     <div className="tools">
       <button onClick={() => setBn(!bn)}>{bn ? 'English' : 'বাংলা'}</button>
-      <button aria-pressed={audio} onClick={() => { setSound(!audio); setAudio(!audio) }}>{audio ? t('Sound on', 'শব্দ চালু') : t('Sound off', 'শব্দ বন্ধ')}</button>
+      <button type="button" className="ambience-toggle" aria-pressed={audio} aria-label={audio ? t('Turn ambient audio off', 'আবহের শব্দ বন্ধ করুন') : t('Turn ambient audio on', 'আবহের শব্দ চালু করুন')} title={t('Optional ambient night sounds', 'ঐচ্ছিক রাতের আবহের শব্দ')} onClick={() => { const next = !audio; setSound(next); setAudio(next) }}><span aria-hidden>{audio ? '♫' : '♪'}</span> {audio ? t('Ambience on', 'আবহ চালু') : t('Ambience off', 'আবহ বন্ধ')}</button>
     </div>
     {stage === 'sky' && <Sky styles={list.map(l => l.style)} />}
     {stage === 'releasing' ? <><Release style={sent} /><button className="release-skip" onClick={() => setStage('sky')}>{t('Skip animation', 'অ্যানিমেশন এড়িয়ে যান')}</button></> : stage === 'home' ? <Home t={t} online={online} onRelease={() => { setNote(''); dialog.current?.showModal() }} /> : <section className="hero">
