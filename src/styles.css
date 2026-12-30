@@ -303,3 +303,38 @@ dialog:has(.composer){
     flex-wrap:nowrap!important;
   }
 }
+
+
+/* Keep post-release actions at the bottom on phones instead of mid-screen. */
+@media (max-width: 760px) {
+  .hero {
+    justify-content: center;
+    padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+  }
+  .hero .post-release-actions {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+    top: auto !important;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(22rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: .65rem;
+    border: 1px solid #ffffff1c;
+    border-radius: 18px;
+    background: #071321d9;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 36px #0006;
+    gap: .45rem;
+  }
+  .hero .post-release-actions button {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+  }
+}
