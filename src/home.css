@@ -93,3 +93,85 @@
   .home-content{animation:none}
   .home button{transition:none;scroll-behavior:auto}
 }
+
+
+/* Responsive layout pass: compact phones, landscape phones, tablets and desktop */
+.home{
+  width:100%;
+  min-height:100vh;
+  min-height:100svh;
+  min-height:100dvh;
+  overflow-x:clip;
+}
+.home-header{min-width:0}
+.home-header .brand{flex:0 1 auto;min-width:0}
+.home-header nav{min-width:0}
+.home-header button{min-height:44px}
+.home-content{box-sizing:border-box;min-width:0}
+.home h1{overflow-wrap:normal;word-break:normal}
+.home-copy,.privacy-note{max-width:100%;overflow-wrap:anywhere}
+.home .cta{max-width:100%;min-height:48px;white-space:normal;text-align:left;line-height:1.35}
+.home-footer{min-width:0;flex-wrap:wrap}
+.home-footer>*{min-width:0}
+.countdown{white-space:normal;line-height:1.5}
+.online-count{line-height:1.5}
+.home-lantern{pointer-events:none}
+
+@media (max-width:760px){
+  .home{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+  .home-header{align-items:center;flex-wrap:wrap;row-gap:.85rem}
+  .home-header .brand{flex:0 0 auto}
+  .home img.logo{width:clamp(7.2rem,30vw,9rem);max-width:42vw}
+  .home-header nav{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.35rem}
+  .home .nav-link{padding:.65rem .4rem;font-size:.58rem}
+  .home .nav-cta{padding:.7rem .75rem;font-size:.58rem;min-height:44px}
+  .home-content{width:100%;margin:auto 0;padding:clamp(2.5rem,7svh,5rem) 0 clamp(2.2rem,6svh,4rem)}
+  .eyebrow{font-size:clamp(.53rem,2vw,.65rem);letter-spacing:.16em;gap:.55rem;margin-bottom:1.2rem}
+  .eyebrow span{width:1.35rem;flex:0 0 auto}
+  .home h1{font-size:clamp(3.45rem,14.8vw,6.2rem);line-height:.86;letter-spacing:-.055em;margin-bottom:1.2rem}
+  .home-copy{width:min(100%,27rem);font-size:clamp(.82rem,2.8vw,.95rem);line-height:1.72;margin-bottom:1.35rem}
+  .home .cta{width:fit-content;max-width:100%;gap:.65rem;padding:.9rem .95rem;font-size:clamp(.58rem,2.25vw,.7rem)}
+  .privacy-note{align-items:flex-start;font-size:.68rem;line-height:1.55}
+  .privacy-note .lock{flex:0 0 auto}
+  .sky-caption{display:none}
+  .home-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55rem .8rem;padding-top:.8rem}
+  .footer-manifesto{grid-column:1/-1;font-size:1rem}
+  .countdown{grid-column:1;min-width:0}
+  .home-footer .online-count{grid-column:2;justify-self:end;margin:0;font-size:.54rem}
+  .moon{right:9%;top:19%;width:clamp(3.8rem,17vw,5.2rem)}
+  .lantern-one{right:10%;top:34%}
+  .lantern-two{right:3%;top:53%}
+  .lantern-three{right:35%;top:64%}
+  .lantern-four{right:4%;top:15%}
+}
+@media (max-width:420px){
+  .home{padding-left:max(.85rem,env(safe-area-inset-left));padding-right:max(.85rem,env(safe-area-inset-right))}
+  .home-header{align-items:flex-start}
+  .home-header nav{flex:1 1 100%;width:100%;margin-left:0;justify-content:space-between}
+  .home .nav-link{padding:.55rem .25rem}
+  .home .nav-cta{padding:.68rem .7rem}
+  .home-content{padding-top:clamp(2rem,5svh,3rem);padding-bottom:clamp(2rem,5svh,3rem)}
+  .home h1{font-size:clamp(3.25rem,15vw,4.4rem)}
+  .home .cta{width:100%;justify-content:center;font-size:.64rem}
+  .home-footer{grid-template-columns:minmax(0,1fr);gap:.45rem}
+  .footer-manifesto,.countdown,.home-footer .online-count{grid-column:1;justify-self:start}
+  .home-footer .online-count{margin-top:.1rem}
+}
+@media (max-width:350px){
+  .home h1{font-size:3.05rem}
+  .eyebrow{letter-spacing:.11em}
+  .home .nav-link,.home .nav-cta{font-size:.52rem}
+}
+@media (max-height:680px) and (max-width:760px){
+  .home-content{padding-top:1.5rem;padding-bottom:1.5rem}
+  .home h1{font-size:clamp(3rem,11vh,4.7rem);margin-bottom:.8rem}
+  .home-copy{margin-bottom:1rem;line-height:1.55}
+  .privacy-note{margin-top:.7rem}
+  .home-footer{padding-top:.6rem}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .home{min-height:100dvh}
+  .home-content{padding:1rem 0}
+  .home h1{font-size:clamp(2.8rem,9vh,4.2rem)}
+  .home-footer{margin-top:1rem}
+}
