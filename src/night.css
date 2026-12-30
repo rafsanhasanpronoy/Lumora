@@ -4,3 +4,27 @@
 .flying{width:260px;left:calc(50% - 130px);bottom:60px;z-index:1}
 .hands{z-index:2}
 .sky~.hero{text-shadow:0 2px 16px #000}
+
+
+/* Keep the release composition centered and proportionate on narrow screens */
+@media(max-width:760px){
+  .flying{width:clamp(112px,34vw,160px);left:50%;bottom:clamp(48px,10vh,90px)}
+  @keyframes fly{
+    0%{transform:translate(-50%,60vh);opacity:0}
+    20%,45%{transform:translate(-50%,0);opacity:1}
+    100%{transform:translate(-50%,-100vh) scale(.35);opacity:1}
+  }
+  .hands{left:50%;width:min(300px,88vw)}
+  @keyframes hands{
+    0%{transform:translate(-50%,60vh)}
+    20%,60%{transform:translate(-50%,0)}
+    100%{transform:translate(-50%,100%)}
+  }
+}
+@media(max-width:380px){
+  .flying{width:112px;bottom:52px}
+  .hands{width:84vw}
+}
+@media(prefers-reduced-motion:reduce){
+  .flying,.hands,.left{animation:none!important}
+}
