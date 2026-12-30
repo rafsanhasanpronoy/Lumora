@@ -4,7 +4,7 @@ import Home from './Home'
 import { Celebration, crackle, saveCard, setSound, type T } from './extras'
 import Sky, { COLORS, SHAPES, Fanush, Release } from './Scene'
 
-type Lantern = { id: string; style: number }
+type Lantern = { id: string; style: number; seed: number; created_at: string }
 const errors: Record<string, string> = {
   rate_limited: 'Too many lanterns just now. Wait a few minutes and try again.',
   duplicate: 'You already released these words.',
@@ -38,7 +38,7 @@ export default function App() {
 
   async function load() {
     if (!supabase) return
-    const { data, count } = await supabase.from('lanterns').select('id,style', { count: 'exact' }).order('created_at', { ascending: false }).limit(50)
+    const { data, count } = await supabase.from('lanterns').select('id,style,seed,created_at', { count: 'exact' }).order('created_at', { ascending: false }).limit(50)
     if (data) { setList(data); setTotal(count ?? data.length) }
   }
   // Public Presence channel: only a short-lived session key and online flag are shared.
@@ -114,7 +114,7 @@ export default function App() {
       <button onClick={() => setBn(!bn)}>{bn ? 'English' : 'বাংলা'}</button>
       <button type="button" className="ambience-toggle" aria-pressed={audio} aria-label={audio ? t('Turn ambient audio off', 'আবহের শব্দ বন্ধ করুন') : t('Turn ambient audio on', 'আবহের শব্দ চালু করুন')} title={t('Optional ambient night sounds', 'ঐচ্ছিক রাতের আবহের শব্দ')} onClick={() => { const next = !audio; setSound(next); setAudio(next) }}><span aria-hidden>{audio ? '♫' : '♪'}</span> {audio ? t('Ambience on', 'আবহ চালু') : t('Ambience off', 'আবহ বন্ধ')}</button>
     </div>
-    {stage === 'sky' && <Sky styles={list.map(l => l.style)} />}
+    {stage === 'sky' && <Sky lanterns={list} />}
     {stage === 'releasing' ? <><Release style={sent} /><button className="release-skip" onClick={() => setStage('sky')}>{t('Skip animation', 'অ্যানিমেশন এড়িয়ে যান')}</button></> : stage === 'home' ? <Home t={t} online={online} onRelease={() => { setNote(''); dialog.current?.showModal() }} /> : <section className="hero">
       
       <p className="count-big">{total.toLocaleString(bn ? 'bn-BD' : 'en')} {t(total === 1 ? 'Fanush released' : 'Fanushes released', 'টি ফানুস উড়েছে')}</p>
