@@ -147,11 +147,9 @@ function Night({ lanterns }: { lanterns: SkyLantern[] }) {
         const r = rng(Math.abs(seed % 2147483646) + 1)
         const depth = .12 + r() * .88
         const created = Date.parse(lantern.created_at)
-        const elapsed = Number.isFinite(created) ? Math.max(0, (Date.now() - created) / 1000) : 0
         const speed = 3.2 + depth * 3.8 + r() * 1.2
         const travel = height * (.82 + depth * .42) + 100
-        const progress = (elapsed * speed) % travel
-        return { style: lantern.style, depth, x: r(), size: r(), phase: r() * Math.PI * 2, sway: .25 + r() * .5, turn: .012 + r() * .025, speed, travel, progress }
+        return { style: lantern.style, seed: lantern.seed, created, depth, x: r(), size: r(), phase: r() * Math.PI * 2, sway: .25 + r() * .5, turn: .012 + r() * .025, speed, travel }
       }).sort((a, b) => a.depth - b.depth)
 
       current.forEach((p) => {
@@ -161,7 +159,8 @@ function Night({ lanterns }: { lanterns: SkyLantern[] }) {
         const scale = Math.min(1, width / 900 + .35)
         const s = (27 + p.size * 34) * perspective * scale
         const horizon = height * (.78 + depth * .04)
-        const progress = (p.progress + t * p.speed) % p.travel
+        const elapsed = Number.isFinite(p.created) ? Math.max(0, (Date.now() - p.created) / 1000) : 0
+        const progress = (elapsed * p.speed) % p.travel
         const y = horizon + s * .35 - progress
         const wind = Math.sin(t * .19 + p.phase * .3) * (8 + depth * 13)
         const px = p.x * width + wind + Math.sin(t * p.sway + p.phase) * (5 + depth * 14)
