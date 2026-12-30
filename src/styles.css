@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#050b18,#142745) fixed;color:#f5ebdd;font:15px/1.6 Manrope,sans-serif;overflow-x:hidden}
+h1,h2{font-family:'Cormorant Garamond',serif;font-weight:500}
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.5rem;animation:fade 1.2s both}
+h1{font-size:clamp(3rem,10vw,7rem);line-height:1.05;margin:0}
+h1 span{display:block;color:#ffd28a;font-size:.6em;letter-spacing:.3em}
+.hero p{max-width:31rem}
+.soft{color:#9cafc4}
+button,input,select,textarea{font:inherit;border-radius:8px;padding:.65rem .9rem}
+button{background:#ffb45b;color:#07111f;border:0;font-weight:600;cursor:pointer;margin:.25rem}
+button:disabled{opacity:.5}
+input,select,textarea{background:#07111f;color:#f5ebdd;border:1px solid #9cafc455;max-width:100%}
+:focus-visible{outline:2px solid #ffd28a}
+dialog{width:min(28rem,94vw);background:#0d1b2a;color:inherit;border:1px solid #ffd28a44;border-radius:16px;padding:1.4rem}
+dialog::backdrop{background:#07111fcc}
+label{display:grid;margin:.6rem 0}
+.row{display:flex;gap:.6rem;align-items:center}
+.picks{display:flex;justify-content:center;flex-wrap:wrap}
+.dot{width:2rem;height:2rem;padding:0;border-radius:50%}
+.dot[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}
+.chip{background:none;color:#f5ebdd;border:1px solid #9cafc466}
+.chip[aria-pressed=true]{border-color:#ffd28a;color:#ffd28a}
+.trap{position:absolute;left:-9999px}
+.fanush{filter:drop-shadow(0 0 14px currentColor)}
+.preview{display:block;width:5rem;margin:0 auto 1rem}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;animation:fade 2s both}
+.drift{position:absolute;top:100%;animation:drift linear infinite}
+@keyframes drift{to{transform:translate(30px,calc(-100vh - 80px))}}
+@keyframes fade{from{opacity:0}}
+.release{position:fixed;inset:0;overflow:hidden}
+.flying{position:absolute;width:110px;left:calc(50% - 55px);bottom:135px;animation:fly 5.5s ease-in both}
+@keyframes fly{0%{transform:translateY(60vh);opacity:0}20%,45%{transform:none;opacity:1}100%{transform:translateY(-100vh) scale(.35);opacity:1}}
+.hands{position:absolute;bottom:0;left:calc(50% - 150px);width:300px;overflow:visible;animation:hands 5.5s ease-in-out both}
+@keyframes hands{0%{transform:translateY(60vh)}20%,60%{transform:none}100%{transform:translateY(100%)}}
+.left{transform-origin:30px 150px;animation:open 5.5s ease-in-out both}
+@keyframes open{0%,40%{transform:none}55%,100%{transform:rotate(-16deg)}}
+@media (prefers-reduced-motion:reduce){.drift{animation:none;top:auto;bottom:8%}.release *{animation:none}}
