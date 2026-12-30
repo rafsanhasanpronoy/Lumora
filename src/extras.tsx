@@ -33,16 +33,16 @@ function playDistantChime() {
   tone.type = 'lowpass'
   tone.frequency.value = 1500
   envelope.gain.setValueAtTime(.0001, now)
-  envelope.gain.exponentialRampToValueAtTime(.035, now + .08)
-  envelope.gain.exponentialRampToValueAtTime(.0001, now + 4.5)
+  envelope.gain.exponentialRampToValueAtTime(.12, now + .12)
+  envelope.gain.exponentialRampToValueAtTime(.0001, now + 3.2)
   oscillator.connect(tone).connect(envelope).connect(out)
   oscillator.start(now)
-  oscillator.stop(now + 4.6)
+  oscillator.stop(now + 3.3)
 }
 
 function createAmbience() {
   if (!ctx || !out) return
-  // Low, filtered wind: deliberately quiet and without a sharp noise edge.
+  // Low, filtered wind with enough level to remain audible on phone speakers.
   const lowWind = noise(10)
   const lowFilter = ctx.createBiquadFilter()
   const lowGain = ctx.createGain()
@@ -50,11 +50,11 @@ function createAmbience() {
   lowFilter.type = 'lowpass'
   lowFilter.frequency.value = 390
   lowFilter.Q.value = .45
-  lowGain.gain.value = .42
+  lowGain.gain.value = 1.1
   lowWind.connect(lowFilter).connect(lowGain).connect(out)
   lowWind.start()
 
-  // A barely audible airy layer adds space without sounding like a sound effect.
+  // A soft airy layer adds width to the wind.
   const highWind = noise(9)
   const highFilter = ctx.createBiquadFilter()
   const highGain = ctx.createGain()
@@ -62,7 +62,7 @@ function createAmbience() {
   highFilter.type = 'bandpass'
   highFilter.frequency.value = 1050
   highFilter.Q.value = .35
-  highGain.gain.value = .045
+  highGain.gain.value = .12
   highWind.connect(highFilter).connect(highGain).connect(out)
   highWind.start()
 
@@ -76,29 +76,40 @@ function createAmbience() {
   movement.start()
 }
 
-export function setSound(on: boolean) {
-  if (on && !ctx) {
-    ctx = new AudioContext()
-    out = ctx.createGain()
-    out.gain.value = 0
-    out.connect(ctx.destination)
-    createAmbience()
-  }
-  if (!ctx || !out) return
+export async function setSound(on: boolean): Promise<boolean> {
   if (on) {
-    void ctx.resume()
-    out.gain.cancelScheduledValues(ctx.currentTime)
-    out.gain.setTargetAtTime(.22, ctx.currentTime, .65)
-    if (chimeTimer === undefined) {
-      chimeTimer = window.setInterval(playDistantChime, 21000)
-      window.setTimeout(playDistantChime, 6500)
+    try {
+      if (!ctx) {
+        const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        if (!AudioContextClass) return false
+        ctx = new AudioContextClass()
+        out = ctx.createGain()
+        out.gain.value = 0
+        out.connect(ctx.destination)
+        createAmbience()
+      }
+      if (!out) return false
+      // Call resume directly from the tap, then wait for iOS Chrome to actually start it.
+      await ctx.resume()
+      if (ctx.state !== 'running') return false
+      out.gain.cancelScheduledValues(ctx.currentTime)
+      out.gain.setTargetAtTime(.68, ctx.currentTime, .25)
+      // Give immediate audible feedback instead of waiting several seconds for the first chime.
+      playDistantChime()
+      if (chimeTimer === undefined) chimeTimer = window.setInterval(playDistantChime, 16000)
+      return true
+    } catch (error) {
+      console.warn('LUMORA audio could not start:', error)
+      return false
     }
-  } else {
-    out.gain.cancelScheduledValues(ctx.currentTime)
-    out.gain.setTargetAtTime(0, ctx.currentTime, .35)
-    if (chimeTimer !== undefined) window.clearInterval(chimeTimer)
-    chimeTimer = undefined
   }
+  if (ctx && out) {
+    out.gain.cancelScheduledValues(ctx.currentTime)
+    out.gain.setTargetAtTime(0, ctx.currentTime, .2)
+  }
+  if (chimeTimer !== undefined) window.clearInterval(chimeTimer)
+  chimeTimer = undefined
+  return true
 }
 
 export function crackle() {
