@@ -54,14 +54,14 @@ export function Fanush({ style, className = '' }: { style: number; className?: s
   return <canvas ref={ref} width={320} height={400} className={'fanush ' + className} aria-hidden />
 }
 
-function backdrop(w: number, h: number) {
+function backdrop(w: number, h: number, compact = false) {
   const c = canvas(w, h), x = c.getContext('2d')!, r = rng(42), u = Math.max(.55, Math.min(w / 1200, 1.6))
   const sky = x.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#040b18'); sky.addColorStop(.6, '#0b2539'); sky.addColorStop(.85, '#17333b')
   x.fillStyle = sky; x.fillRect(0, 0, w, h)
   const way = (t: number, spread: number) => [w * (.4 + t * .22) + (r() - .5) * spread, h * t * .85 + (r() - .5) * spread] as const
-  for (let i = 0; i < 260; i++) { const [a, b] = way(r(), 130 * u); radial(x, a, b, (15 + r() * 55) * u, ['#7f9fb814', '#c9ad9212', '#4a6f9516'][i % 3]) }
-  for (let i = 0; i < 90; i++) { const [a, b] = way(r(), 60 * u); radial(x, a, b, (6 + r() * 24) * u, '#06101c55') }
-  for (let i = 0; i < 2600; i++) {
+  for (let i = 0; i < (compact ? 90 : 260); i++) { const [a, b] = way(r(), 130 * u); radial(x, a, b, (15 + r() * 55) * u, ['#7f9fb814', '#c9ad9212', '#4a6f9516'][i % 3]) }
+  for (let i = 0; i < (compact ? 32 : 90); i++) { const [a, b] = way(r(), 60 * u); radial(x, a, b, (6 + r() * 24) * u, '#06101c55') }
+  for (let i = 0; i < (compact ? 850 : 2600); i++) {
     const [a, b] = i < 1400 ? way(r(), 260 * u * r()) : [r() * w, r() * h * .85]
     x.globalAlpha = .2 + r() * .7; x.fillStyle = r() > .85 ? '#ffe3c2' : '#e8f0ff'
     const s = r() > .985 ? 2.2 : .4 + r(); x.fillRect(a, b, s, s)
@@ -80,7 +80,7 @@ function backdrop(w: number, h: number) {
   })
   const water = x.createLinearGradient(0, shore, 0, h); water.addColorStop(0, '#102a38'); water.addColorStop(1, '#030a12')
   x.fillStyle = water; x.fillRect(0, shore, w, h - shore)
-  for (let n = 0; n < 160; n++) { x.fillStyle = r() > .9 ? '#ffd9a022' : '#a8c4d418'; x.fillRect(r() * w, shore + r() * (h - shore), 8 + r() * 50, 1) }
+  for (let n = 0; n < (compact ? 55 : 160); n++) { x.fillStyle = r() > .9 ? '#ffd9a022' : '#a8c4d418'; x.fillRect(r() * w, shore + r() * (h - shore), 8 + r() * 50, 1) }
   return c
 }
 
@@ -88,32 +88,94 @@ function Night({ styles }: { styles: number[] }) {
   const ref = useRef<HTMLCanvasElement>(null), list = useRef(styles)
   list.current = styles
   useEffect(() => {
-    const c = ref.current!, x = c.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let bg: HTMLCanvasElement, frame = 0
-    const size = () => { c.width = innerWidth; c.height = innerHeight; bg = backdrop(innerWidth, innerHeight) }
+    const c = ref.current!
+    const x = c.getContext('2d', { alpha: false, desynchronized: true })
+    if (!x) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const compact = matchMedia('(max-width: 700px)')
+    const params = Array.from({ length: 60 }, (_, i) => {
+      const r = rng(i * 977 + 11); r(); r()
+      return { x: (i * .618 + .07) % 1, y: r(), size: r(), phase: r() * Math.PI * 2, speed: 5 + r() * 13, drift: 7 + r() * 12 }
+    })
+    let bg: HTMLCanvasElement
+    let frame = 0
+    let width = 0, height = 0, dpr = 1
+    let running = false
+
+    const size = () => {
+      width = window.innerWidth
+      height = window.innerHeight
+      dpr = Math.min(window.devicePixelRatio || 1, compact.matches ? 1.15 : 1.5)
+      c.width = Math.round(width * dpr)
+      c.height = Math.round(height * dpr)
+      c.style.width = width + 'px'
+      c.style.height = height + 'px'
+      x.setTransform(dpr, 0, 0, dpr, 0, 0)
+      bg = backdrop(width, height, compact.matches)
+    }
+
     const draw = (ms: number) => {
-      const t = still ? 0 : ms / 1000, w = c.width, h = c.height
-      x.drawImage(bg, 0, 0)
-      list.current.forEach((style, i) => {
-        const r = rng(i * 977 + 11); r(); r()
-        const near = i % 9 === 0, s = (near ? 130 + r() * 90 : 34 + r() * 60) * Math.min(1, w / 900 + .35)
-        const span = h * .8 + s, y = span - ((r() * span + t * (5 + s * .08)) % span) - s
-        const px = ((i * .618 + .07) % 1) * w + Math.sin(t * .3 + i) * 14
-        x.globalAlpha = near ? 1 : .88 + .12 * Math.sin(t * 3 + i)
-        x.save(); x.translate(px, y + s * .6); x.rotate(Math.sin(t * .5 + i) * .05)
+      const t = reduced.matches ? 0 : ms / 1000
+      x.drawImage(bg, 0, 0, width, height)
+      const current = list.current.slice(0, compact.matches ? 24 : 60)
+      current.forEach((style, i) => {
+        const p = params[i]
+        const near = i % (compact.matches ? 11 : 9) === 0
+        const s = (near ? 112 + p.size * 70 : 30 + p.size * 48) * Math.min(1, width / 900 + .35)
+        const span = height * .8 + s
+        const y = span - ((p.y * span + t * p.speed) % span) - s
+        const px = p.x * width + Math.sin(t * .3 + p.phase) * p.drift
+        x.globalAlpha = near ? 1 : .88 + .12 * Math.sin(t * 3 + p.phase)
+        x.save()
+        x.translate(px, y + s * .6)
+        x.rotate(Math.sin(t * .5 + p.phase) * .05)
         x.drawImage(sprite(style), -s / 2, -s * .6, s, s * 1.25)
-        x.globalCompositeOperation = 'lighter'
-        radial(x, 0, s * .28, s * (.2 + .025 * Math.sin(t * 11 + i) + .015 * Math.sin(t * 23 + i * 3)), '#ffb45055')
+        if (!compact.matches) {
+          x.globalCompositeOperation = 'lighter'
+          radial(x, 0, s * .28, s * (.2 + .025 * Math.sin(t * 11 + p.phase)), '#ffb45044')
+        }
         x.restore()
-        const mirror = h * .84 + (h * .84 - y - s * .9) * .2
-        if (mirror < h) { x.globalAlpha = .14; x.drawImage(sprite(style), px - s / 2, mirror, s, s * .6) }
+        if (!compact.matches) {
+          const mirror = height * .84 + (height * .84 - y - s * .9) * .2
+          if (mirror < height) { x.globalAlpha = .12; x.drawImage(sprite(style), px - s / 2, mirror, s, s * .6) }
+        }
       })
       x.globalAlpha = 1
-      if (!still) frame = requestAnimationFrame(draw)
     }
-    const resize = () => { size(); if (still) draw(0) }
-    size(); frame = requestAnimationFrame(draw); addEventListener('resize', resize)
-    return () => { cancelAnimationFrame(frame); removeEventListener('resize', resize) }
+    const tick = (ms: number) => {
+      if (!running || document.hidden) return
+      draw(ms)
+      if (!reduced.matches) frame = requestAnimationFrame(tick)
+    }
+    const start = () => {
+      if (running) return
+      running = true
+      draw(0)
+      if (!reduced.matches && !document.hidden) frame = requestAnimationFrame(tick)
+    }
+    const stop = () => { running = false; cancelAnimationFrame(frame) }
+    const refresh = () => {
+      stop()
+      size()
+      start()
+    }
+    const visibility = () => {
+      if (document.hidden) stop()
+      else start()
+    }
+    size()
+    start()
+    window.addEventListener('resize', refresh, { passive: true })
+    document.addEventListener('visibilitychange', visibility)
+    reduced.addEventListener?.('change', refresh)
+    compact.addEventListener?.('change', refresh)
+    return () => {
+      stop()
+      window.removeEventListener('resize', refresh)
+      document.removeEventListener('visibilitychange', visibility)
+      reduced.removeEventListener?.('change', refresh)
+      compact.removeEventListener?.('change', refresh)
+    }
   }, [])
   return <canvas ref={ref} className="night" aria-hidden />
 }
