@@ -100,7 +100,8 @@ function Night({ styles }: { styles: number[] }) {
     let bg: HTMLCanvasElement
     let frame = 0
     let width = 0, height = 0, dpr = 1
-    let running = false\n    let lastPaint = 0
+    let running = false
+    let lastPaint = 0
 
     const size = () => {
       width = window.innerWidth
