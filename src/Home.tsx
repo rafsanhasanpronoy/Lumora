@@ -46,4 +46,21 @@ export default function Home({ onRelease, t, online }: { onRelease: () => void; 
       <span className="online-count"><span />{online.toLocaleString()} {t('HERE NOW', 'জন অনলাইনে')}</span>
     </footer>
   </section>
+
+  <section className="ritual-section" aria-labelledby="ritual-title">
+    <div className="ritual-inner">
+      <div className="ritual-intro">
+        <span className="ritual-kicker">{t('A MOMENT TO YOURSELF', 'নিজের জন্য একটুখানি সময়')}</span>
+        <h2 id="ritual-title">{t('Four quiet moments. One shared sky.', 'চারটি নীরব মুহূর্ত। একটি সবার আকাশ।')}</h2>
+        <p>{t('No profiles, no public messages. Just a thought, a little light, and a place for it to go.', 'কোনো প্রোফাইল নেই, কোনো প্রকাশ্য বার্তা নেই। শুধু একটি ভাবনা, একটুখানি আলো, আর তাকে ছেড়ে দেওয়ার একটি জায়গা।')}</p>
+      </div>
+      <ol className="ritual-steps">
+        <li><span className="ritual-number">01</span><span className="ritual-symbol" aria-hidden="true">◌</span><h3>{t('Arrive', 'এসে থামুন')}</h3><p>{t('Take a breath beneath a quiet midnight sky.', 'নীরব মধ্যরাতের আকাশের নিচে একটু থামুন।')}</p></li>
+        <li><span className="ritual-number">02</span><span className="ritual-symbol" aria-hidden="true">✎</span><h3>{t('Reflect', 'ভেবে লিখুন')}</h3><p>{t('Write what you are ready to leave behind, or what you hope to carry forward.', 'যা পেছনে ফেলতে চান, কিংবা যা সঙ্গে নিতে চান—তা লিখুন।')}</p></li>
+        <li><span className="ritual-number">03</span><span className="ritual-symbol" aria-hidden="true">✧</span><h3>{t('Release', 'উড়িয়ে দিন')}</h3><p>{t('Watch your traditional Bengali fanush rise and join the shared sky.', 'আপনার ঐতিহ্যবাহী ফানুসকে উড়ে সবার আকাশে মিশে যেতে দেখুন।')}</p></li>
+        <li><span className="ritual-number">04</span><span className="ritual-symbol" aria-hidden="true">↗</span><h3>{t('Remember', 'মনে রাখুন')}</h3><p>{t('Save a keepsake of the moment. Your message stays private.', 'মুহূর্তটির একটি স্মারক রেখে দিন। আপনার বার্তা থাকবে ব্যক্তিগত।')}</p></li>
+      </ol>
+      <button className="ritual-cta" onClick={onRelease}>{t('Begin your moment', 'আপনার মুহূর্তটি শুরু করুন')} <span aria-hidden="true">↗</span></button>
+    </div>
+  </section>
 }
