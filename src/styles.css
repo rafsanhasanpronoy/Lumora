@@ -35,3 +35,48 @@ label{display:grid;margin:.6rem 0}
 .left{transform-origin:30px 150px;animation:open 5.5s ease-in-out both}
 @keyframes open{0%,40%{transform:none}55%,100%{transform:rotate(-16deg)}}
 @media (prefers-reduced-motion:reduce){.drift{animation:none;top:auto;bottom:8%}.release *{animation:none}}
+
+/* Mobile-safe message composer and app controls */
+#root{min-height:100vh;min-height:100dvh}
+.tools{z-index:20;max-width:calc(100vw - 1rem)}
+.tools button{min-height:42px}
+dialog{
+  box-sizing:border-box;
+  width:min(32rem,calc(100vw - 1rem));
+  max-width:calc(100vw - 1rem);
+  max-height:calc(100dvh - 1rem);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:clamp(.9rem,3.5vw,1.4rem);
+}
+dialog form{min-width:0}
+dialog label{min-width:0}
+dialog textarea,dialog input:not([type=checkbox]),dialog select{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+}
+dialog textarea{resize:vertical}
+dialog .row{flex-wrap:wrap}
+dialog button{min-height:44px;max-width:100%}
+dialog .picks{gap:.45rem}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.hero{width:100%;box-sizing:border-box;padding:clamp(1rem,4vw,2rem);padding-top:max(5rem,env(safe-area-inset-top))}
+.hero .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem}
+.hero .actions button{min-height:44px}
+.count-big{font-size:clamp(2.5rem,10vw,6rem);overflow-wrap:anywhere}
+@media(max-width:480px){
+  .tools{top:max(.4rem,env(safe-area-inset-top));right:max(.4rem,env(safe-area-inset-right));display:flex;gap:.2rem}
+  .tools button{font-size:.7rem;padding:.45rem .6rem}
+  dialog{border-radius:12px}
+  dialog h2{font-size:1.8rem;line-height:1.1}
+  dialog .hold{width:100%;white-space:normal;line-height:1.35}
+  dialog button{margin:.15rem}
+  .hero{min-height:100dvh;padding-left:1rem;padding-right:1rem}
+  .hero .actions{flex-direction:column;align-items:stretch;width:min(100%,22rem);margin:0 auto}
+  .hero .actions button{width:100%;margin:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-lantern,.home-content,.drift,.release *{animation:none!important}
+  .home button,.tools button{transition:none!important}
+}
