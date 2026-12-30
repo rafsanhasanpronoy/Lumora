@@ -86,7 +86,7 @@ function backdrop(w: number, h: number, compact = false) {
 
 type SkyLantern = { id: string; style: number; seed: number; created_at: string }
 
-function Night({ lanterns }: { lanterns: SkyLantern[] }) {
+function Night({ lanterns, className = '' }: { lanterns: SkyLantern[]; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null), list = useRef(lanterns)
   list.current = lanterns
   useEffect(() => {
@@ -232,7 +232,7 @@ function Night({ lanterns }: { lanterns: SkyLantern[] }) {
       compact.removeEventListener?.('change', refresh)
     }
   }, [])
-  return <canvas ref={ref} className="night" aria-hidden />
+  return <canvas ref={ref} className={`night ${className}`} aria-hidden />
 }
 
 // left hand in profile: two far fingers, then forearm, palm, index finger and thumb
@@ -249,7 +249,7 @@ function Hand() {
 
 export function Release({ style }: { style: number }) {
   return <div className="release" aria-hidden>
-    <Night lanterns={[]} />
+    <Night lanterns={[]} className="release-night" />
     <Fanush style={style} className="flying" />
     <svg viewBox="0 0 240 150" className="hands">
       <defs>
