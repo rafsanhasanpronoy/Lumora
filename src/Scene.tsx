@@ -95,7 +95,15 @@ function Night({ styles }: { styles: number[] }) {
     const compact = matchMedia('(max-width: 700px)')
     const params = Array.from({ length: 60 }, (_, i) => {
       const r = rng(i * 977 + 11); r(); r()
-      return { x: (i * .618 + .07) % 1, y: r(), size: r(), phase: r() * Math.PI * 2, speed: 5 + r() * 13, drift: 7 + r() * 12 }
+      const depth = r()
+      return {
+        x: (i * .618 + .07) % 1, y: r(), size: r(), depth,
+        phase: r() * Math.PI * 2,
+        speed: 5 + depth * 15 + r() * 4,
+        drift: 5 + depth * 22 + r() * 8,
+        sway: .35 + r() * .7,
+        turn: .018 + r() * .045,
+      }
     })
     let bg: HTMLCanvasElement
     let frame = 0
@@ -118,29 +126,53 @@ function Night({ styles }: { styles: number[] }) {
     const draw = (ms: number) => {
       const t = reduced.matches ? 0 : ms / 1000
       x.drawImage(bg, 0, 0, width, height)
+      // Draw distant lanterns first; nearer ones overlap them naturally.
       const current = list.current.slice(0, compact.matches ? 18 : 60)
-      current.forEach((style, i) => {
-        const p = params[i]
-        const near = i % (compact.matches ? 11 : 9) === 0
-        const s = (near ? 112 + p.size * 70 : 30 + p.size * 48) * Math.min(1, width / 900 + .35)
-        const span = height * .8 + s
-        const y = span - ((p.y * span + t * p.speed) % span) - s
-        const px = p.x * width + Math.sin(t * .3 + p.phase) * p.drift
-        x.globalAlpha = near ? 1 : .88 + .12 * Math.sin(t * 3 + p.phase)
+        .map((style, i) => ({ style, p: params[i] }))
+        .sort((a, b) => a.p.depth - b.p.depth)
+
+      current.forEach(({ style, p }) => {
+        const depth = p.depth
+        const perspective = .34 + depth * 1.08
+        const scale = Math.min(1, width / 900 + .35)
+        const s = (27 + p.size * 34) * perspective * scale
+        const horizon = height * (.77 + depth * .045)
+        const travel = height * (.62 + depth * .48) + s
+        const progress = (p.y * travel + t * p.speed) % travel
+        const y = horizon + s * .35 - progress
+        const wind = Math.sin(t * .19 + p.phase * .3) * (8 + depth * 13)
+        const px = p.x * width + wind + Math.sin(t * p.sway + p.phase) * p.drift
+        const rotation = Math.sin(t * .43 + p.phase) * p.turn + Math.sin(t * .13 + p.phase) * .018
+        const far = depth < .28
+        const alpha = far ? .42 + depth * .9 : .78 + depth * .22
+
         x.save()
+        x.globalAlpha = alpha
+        x.filter = far ? 'blur(.65px)' : 'none'
         x.translate(px, y + s * .6)
-        x.rotate(Math.sin(t * .5 + p.phase) * .05)
+        x.rotate(rotation)
+        x.globalCompositeOperation = 'lighter'
+        radial(x, 0, s * .25, s * (.24 + depth * .12), depth > .68 ? '#ffb34a25' : '#ffbd6b18')
+        x.globalCompositeOperation = 'source-over'
         x.drawImage(sprite(style), -s / 2, -s * .6, s, s * 1.25)
-        if (!compact.matches) {
-          x.globalCompositeOperation = 'lighter'
-          radial(x, 0, s * .28, s * (.2 + .025 * Math.sin(t * 11 + p.phase)), '#ffb45044')
-        }
+        x.globalCompositeOperation = 'lighter'
+        radial(x, 0, s * .43, s * .075, '#ffd58a30')
         x.restore()
-        if (!compact.matches) {
-          const mirror = height * .84 + (height * .84 - y - s * .9) * .2
-          if (mirror < height) { x.globalAlpha = .12; x.drawImage(sprite(style), px - s / 2, mirror, s, s * .6) }
+
+        // Faint, softened reflections only appear beneath the closest lanterns.
+        const waterline = height * .84
+        if (depth > .62 && y + s * .8 > waterline && y < height) {
+          x.save()
+          x.globalAlpha = .045 + depth * .035
+          x.filter = 'blur(2px)'
+          x.translate(px, waterline + Math.max(0, y + s * .8 - waterline) * .12)
+          x.scale(1, -.24)
+          x.drawImage(sprite(style), -s * .34, -s * .55, s * .68, s * .8)
+          x.restore()
         }
       })
+      x.filter = 'none'
+      x.globalCompositeOperation = 'source-over'
       x.globalAlpha = 1
     }
     const tick = (ms: number) => {
