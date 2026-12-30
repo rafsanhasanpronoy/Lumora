@@ -125,3 +125,109 @@ dialog:has(.composer)::backdrop{background:rgba(2,7,15,.82);backdrop-filter:blur
 .composer-submit:disabled{opacity:.45;cursor:not-allowed}
 .release-skip{position:fixed;z-index:8;right:1.2rem;top:1.2rem;margin:0;padding:.65rem .9rem;background:#07111fcc;color:#e7d7bb;border:1px solid #e4c18b55;border-radius:999px;font-size:.7rem;letter-spacing:.04em}
 @media(max-width:520px){dialog:has(.composer){padding:1rem;width:calc(100vw - .75rem);max-height:calc(100dvh - .75rem)}.composer{gap:.8rem}.composer-heading h2{font-size:2rem}.composer-preview{min-height:3.8rem}.composer-preview .preview{width:2.8rem;height:3.4rem}.prompt-chip{font-size:.68rem;padding:.45rem .62rem}.composer-actions{display:grid;grid-template-columns:auto 1fr}.composer-actions button{padding:.7rem .65rem}.release-skip{top:max(.6rem,env(safe-area-inset-top));right:max(.6rem,env(safe-area-inset-right))}}
+
+/* Final mobile experience pass: controls, dialogs, release scene and touch */
+html{min-width:320px;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-width:320px;min-height:100%;overscroll-behavior-x:none}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+#root{min-height:100svh;min-height:100dvh}
+.tools{z-index:30;gap:.25rem}
+.tools button{min-height:42px;padding:.5rem .75rem;border-radius:999px}
+dialog:has(.composer){
+  box-sizing:border-box;
+  width:min(42rem,calc(100vw - 2rem));
+  max-width:calc(100vw - 2rem);
+  max-height:calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;
+}
+.composer{min-width:0}
+.composer>*{min-width:0}
+.composer textarea{width:100%;max-width:100%;min-width:0}
+.composer-actions{position:sticky;bottom:-1rem;padding:.75rem 0 max(.25rem,env(safe-area-inset-bottom));background:linear-gradient(180deg,#091421eF,#091421 28%);z-index:1}
+.release-skip{left:1.2rem;right:auto}
+@media(max-width:760px){
+  .tools{
+    position:fixed;
+    top:calc(env(safe-area-inset-top) + .4rem);
+    right:calc(env(safe-area-inset-right) + .65rem);
+    bottom:auto;
+    display:flex;
+    align-items:center;
+    gap:.15rem;
+    padding:.18rem;
+    border:1px solid #ffffff20;
+    border-radius:999px;
+    background:#071321c9;
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+    box-shadow:0 5px 24px #0003;
+  }
+  .tools button{
+    min-height:40px;
+    margin:0;
+    padding:.45rem .62rem;
+    font-size:.68rem;
+    white-space:nowrap;
+  }
+  .hero{min-height:100svh;min-height:100dvh;padding-bottom:max(2rem,env(safe-area-inset-bottom))}
+  .hero .actions{position:static;width:min(100%,22rem);margin:1.5rem auto 0;padding:0}
+  .hero .actions button{min-height:48px}
+  .release-skip{top:calc(env(safe-area-inset-top) + .55rem);left:calc(env(safe-area-inset-left) + .65rem);min-height:40px}
+  .flying{width:clamp(112px,34vw,160px)}
+  dialog:has(.composer){
+    width:calc(100vw - 1rem);
+    max-width:calc(100vw - 1rem);
+    max-height:calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding:1rem;
+    border-radius:16px;
+  }
+  .composer{gap:.85rem}
+  .composer-heading h2{font-size:clamp(1.8rem,7vw,2.25rem)}
+  .composer-heading p{font-size:.8rem;line-height:1.6}
+  .composer textarea,.composer input:not([type=checkbox]),.composer select{
+    font-size:16px;
+    min-height:46px;
+  }
+  .composer textarea{min-height:7.5rem}
+  .composer .picks{gap:.65rem}
+  .composer .dot{width:2.25rem;height:2.25rem}
+  .composer .chip{min-height:42px;padding:.5rem .85rem}
+  .prompt-list{gap:.4rem}
+  .prompt-chip{min-height:40px;padding:.48rem .7rem;font-size:.7rem}
+  .name-toggle{min-height:58px;align-items:center}
+  .name-toggle input{width:1.2rem;height:1.2rem;flex:0 0 auto}
+  .composer-actions{grid-template-columns:minmax(5.5rem,.7fr) minmax(0,1.6fr);gap:.5rem}
+  .composer-actions button{min-height:48px;font-size:.72rem;white-space:normal}
+}
+@media(max-width:380px){
+  .tools button{min-height:38px;padding:.38rem .5rem;font-size:.63rem}
+  dialog:has(.composer){padding:.85rem}
+  .composer{gap:.72rem}
+  .composer-heading h2{font-size:1.8rem}
+  .composer-preview{min-height:3.4rem;padding:.35rem .65rem}
+  .composer-preview .preview{width:2.5rem;height:3rem}
+  .field-caption,.composer-kicker{font-size:.56rem;letter-spacing:.14em}
+  .prompt-chip{font-size:.66rem;padding:.42rem .58rem}
+  .composer-actions{grid-template-columns:1fr 1.45fr}
+  .composer-actions button{padding:.65rem .45rem;font-size:.67rem}
+}
+@media(max-height:560px) and (max-width:760px){
+  dialog:has(.composer){max-height:calc(100dvh - .5rem);padding:.75rem}
+  .composer{gap:.6rem}
+  .composer-heading h2{font-size:1.65rem}
+  .composer-heading p{font-size:.72rem}
+  .composer textarea{min-height:5rem}
+  .composer-preview{min-height:3rem}
+  .composer-preview .preview{height:2.8rem}
+  .privacy-assurance{padding:.55rem .65rem}
+  .composer-actions{position:sticky;bottom:-.75rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
