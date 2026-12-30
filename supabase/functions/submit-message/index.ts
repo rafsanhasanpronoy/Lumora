@@ -35,7 +35,12 @@ Deno.serve(async req => {
   if (declaredLength > 8192) return reply({ error: 'payload_too_large' }, 413, origin)
   const raw = await req.text()
   if (new TextEncoder().encode(raw).length > 8192) return reply({ error: 'payload_too_large' }, 413, origin)
-  const b = JSON.parse(raw || 'null')
+  let b: unknown
+  try {
+    b = JSON.parse(raw || 'null')
+  } catch {
+    return reply({ error: 'invalid_json' }, 400, origin)
+  }
   if (!b || typeof b !== 'object' || Array.isArray(b)) return reply({ error: 'invalid' }, 400, origin)
 
   const text = (v: unknown, max: number) => typeof v === 'string' && v.length <= max
