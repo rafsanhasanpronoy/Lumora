@@ -148,9 +148,11 @@ export function Celebration() {
   return on ? <canvas ref={ref} className="party" aria-hidden /> : null
 }
 
-export function saveCard(style: number, t: T) {
+export async function saveCard(style: number, t: T) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350
-  const x = c.getContext('2d')!, g = x.createLinearGradient(0, 0, 0, 1350)
+  const x = c.getContext('2d')
+  if (!x) throw new Error('Could not create the keepsake image.')
+  const g = x.createLinearGradient(0, 0, 0, 1350)
   g.addColorStop(0, '#040b18'); g.addColorStop(1, '#17333b'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350)
   x.fillStyle = '#e8f0ff'
   for (let i = 0; i < 260; i++) x.fillRect((i * 397) % 1080, (i * 631) % 1300, 1 + (i % 3), 1 + (i % 3))
@@ -158,7 +160,34 @@ export function saveCard(style: number, t: T) {
   x.textAlign = 'center'; x.font = '600 56px "Hind Siliguri", Manrope, sans-serif'
   x.fillText(t('I released a wish for 2027', '২০২৭-এর জন্য আমি একটি ইচ্ছে উড়িয়েছি'), 540, 1150, 1000)
   x.fillStyle = '#ffd28a'; x.font = '36px Manrope, sans-serif'; x.fillText(`LUMORA  |  ${location.host}`, 540, 1240)
-  const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'lumora-fanush.png'; a.click()
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    c.toBlob(file => file ? resolve(file) : reject(new Error('Could not export the keepsake image.')), 'image/png')
+  })
+  const file = new File([blob], 'lumora-fanush.png', { type: 'image/png' })
+
+  // Mobile browsers (including iPhone Chrome) should use the native share sheet
+  // so the user can save the PNG to Photos or Files without navigating to a data URL.
+  if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'My LUMORA keepsake' })
+      return
+    } catch (error) {
+      // Closing the share sheet is a user choice, not a failed download.
+      if (error instanceof DOMException && error.name === 'AbortError') return
+    }
+  }
+
+  // Standard downloadable blob for desktop browsers and browsers without file sharing.
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'lumora-fanush.png'
+  a.style.display = 'none'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000)
 }
 
 export function useHold(done: () => void) {
