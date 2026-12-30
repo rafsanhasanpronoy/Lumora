@@ -1,4 +1,4 @@
-# FANUSH
+# LUMORA
 
 ## Set up Supabase
 1. Create a project. Run `supabase/migrations/001_init.sql` in the SQL editor (or `supabase link --project-ref REF && supabase db push`).
