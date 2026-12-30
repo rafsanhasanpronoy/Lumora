@@ -110,6 +110,10 @@ function Night({ styles }: { styles: number[] }) {
     let width = 0, height = 0, dpr = 1
     let running = false
     let lastPaint = 0
+    const stars = Array.from({ length: 54 }, (_, i) => {
+      const r = rng(8000 + i * 31)
+      return { x: r(), y: r() * .76, radius: .35 + r() * 1.05, phase: r() * Math.PI * 2, speed: .25 + r() * .55 }
+    })
 
     const size = () => {
       width = window.innerWidth
@@ -126,6 +130,27 @@ function Night({ styles }: { styles: number[] }) {
     const draw = (ms: number) => {
       const t = reduced.matches ? 0 : ms / 1000
       x.drawImage(bg, 0, 0, width, height)
+
+      // Slow, low-contrast haze and tiny star variations give the sky a living atmosphere.
+      if (!reduced.matches) {
+        x.save()
+        x.globalCompositeOperation = 'screen'
+        x.globalAlpha = .24
+        radial(x, width * (.28 + Math.sin(t * .035) * .035), height * .47, width * .34, '#7899b00c')
+        radial(x, width * (.76 + Math.cos(t * .027) * .025), height * .58, width * .27, '#d6a87509')
+        x.restore()
+        x.save()
+        stars.forEach(star => {
+          const shimmer = .28 + (Math.sin(t * star.speed + star.phase) + 1) * .24
+          x.globalAlpha = shimmer
+          x.fillStyle = '#dce8f2'
+          x.beginPath()
+          x.arc(star.x * width, star.y * height, star.radius, 0, Math.PI * 2)
+          x.fill()
+        })
+        x.restore()
+      }
+
       // Draw distant lanterns first; nearer ones overlap them naturally.
       const current = list.current.slice(0, compact.matches ? 18 : 60)
         .map((style, i) => ({ style, p: params[i] }))
