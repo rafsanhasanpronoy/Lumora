@@ -6,27 +6,106 @@ export type T = (en: string, bn: string) => string
 // add ?test to the address to try midnight 10 seconds after loading
 export const MIDNIGHT = location.search.includes('test') ? Date.now() + 10000 : new Date(2027, 0, 1).getTime()
 
-let ctx: AudioContext | null = null, out: GainNode
+let ctx: AudioContext | null = null
+let out: GainNode | null = null
+let chimeTimer: number | undefined
+
 function noise(seconds: number) {
-  const b = ctx!.createBuffer(1, ctx!.sampleRate * seconds, ctx!.sampleRate), d = b.getChannelData(0)
+  const buffer = ctx!.createBuffer(1, Math.floor(ctx!.sampleRate * seconds), ctx!.sampleRate)
+  const data = buffer.getChannelData(0)
   let last = 0
-  for (let i = 0; i < d.length; i++) d[i] = last = (last + .02 * (Math.random() * 2 - 1)) / 1.02
-  const s = ctx!.createBufferSource(); s.buffer = b; return s
+  for (let i = 0; i < data.length; i++) data[i] = last = (last + .018 * (Math.random() * 2 - 1)) / 1.018
+  const source = ctx!.createBufferSource()
+  source.buffer = buffer
+  return source
 }
+
+function playDistantChime() {
+  if (!ctx || !out || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  const notes = [523.25, 659.25, 783.99, 587.33, 698.46]
+  const frequency = notes[Math.floor(Math.random() * notes.length)]
+  const oscillator = ctx.createOscillator()
+  const envelope = ctx.createGain()
+  const tone = ctx.createBiquadFilter()
+  oscillator.type = 'sine'
+  oscillator.frequency.setValueAtTime(frequency, now)
+  tone.type = 'lowpass'
+  tone.frequency.value = 1500
+  envelope.gain.setValueAtTime(.0001, now)
+  envelope.gain.exponentialRampToValueAtTime(.035, now + .08)
+  envelope.gain.exponentialRampToValueAtTime(.0001, now + 4.5)
+  oscillator.connect(tone).connect(envelope).connect(out)
+  oscillator.start(now)
+  oscillator.stop(now + 4.6)
+}
+
+function createAmbience() {
+  if (!ctx || !out) return
+  // Low, filtered wind: deliberately quiet and without a sharp noise edge.
+  const lowWind = noise(10)
+  const lowFilter = ctx.createBiquadFilter()
+  const lowGain = ctx.createGain()
+  lowWind.loop = true
+  lowFilter.type = 'lowpass'
+  lowFilter.frequency.value = 390
+  lowFilter.Q.value = .45
+  lowGain.gain.value = .42
+  lowWind.connect(lowFilter).connect(lowGain).connect(out)
+  lowWind.start()
+
+  // A barely audible airy layer adds space without sounding like a sound effect.
+  const highWind = noise(9)
+  const highFilter = ctx.createBiquadFilter()
+  const highGain = ctx.createGain()
+  highWind.loop = true
+  highFilter.type = 'bandpass'
+  highFilter.frequency.value = 1050
+  highFilter.Q.value = .35
+  highGain.gain.value = .045
+  highWind.connect(highFilter).connect(highGain).connect(out)
+  highWind.start()
+
+  // Slow modulation keeps the wind from feeling like a static recording.
+  const movement = ctx.createOscillator()
+  const movementGain = ctx.createGain()
+  movement.type = 'sine'
+  movement.frequency.value = .075
+  movementGain.gain.value = .12
+  movement.connect(movementGain).connect(lowGain.gain)
+  movement.start()
+}
+
 export function setSound(on: boolean) {
-  if (!ctx) {
-    if (!on) return
-    ctx = new AudioContext(); out = ctx.createGain(); out.connect(ctx.destination)
-    const wind = noise(8), f = ctx.createBiquadFilter()
-    wind.loop = true; f.frequency.value = 500; wind.connect(f).connect(out); wind.start()
+  if (on && !ctx) {
+    ctx = new AudioContext()
+    out = ctx.createGain()
+    out.gain.value = 0
+    out.connect(ctx.destination)
+    createAmbience()
   }
-  ctx.resume(); out.gain.value = on ? .6 : 0
+  if (!ctx || !out) return
+  if (on) {
+    void ctx.resume()
+    out.gain.cancelScheduledValues(ctx.currentTime)
+    out.gain.setTargetAtTime(.22, ctx.currentTime, .65)
+    if (chimeTimer === undefined) {
+      chimeTimer = window.setInterval(playDistantChime, 21000)
+      window.setTimeout(playDistantChime, 6500)
+    }
+  } else {
+    out.gain.cancelScheduledValues(ctx.currentTime)
+    out.gain.setTargetAtTime(0, ctx.currentTime, .35)
+    if (chimeTimer !== undefined) window.clearInterval(chimeTimer)
+    chimeTimer = undefined
+  }
 }
+
 export function crackle() {
   if (!ctx) return
   for (let i = 0; i < 40; i++) {
     const s = noise(.05), g = ctx.createGain(), at = ctx.currentTime + Math.random() * 3
-    g.gain.setValueAtTime(2 + Math.random() * 4, at); g.gain.exponentialRampToValueAtTime(.01, at + .04)
+    g.gain.setValueAtTime(.16 + Math.random() * .12, at); g.gain.exponentialRampToValueAtTime(.001, at + .06)
     s.connect(g).connect(out); s.start(at)
   }
 }
