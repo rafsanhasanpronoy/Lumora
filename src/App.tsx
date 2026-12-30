@@ -77,7 +77,8 @@ export default function App() {
   }, [])
   useEffect(() => {
     if (stage !== 'releasing') return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches\n    const t = setTimeout(() => setStage('sky'), reduced ? 900 : 5500)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const t = setTimeout(() => setStage('sky'), reduced ? 900 : 5500)
     return () => clearTimeout(t)
   }, [stage])
 
