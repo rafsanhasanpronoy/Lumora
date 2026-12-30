@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { supabase } from './supabase'
 import Home from './Home'
-import { Celebration, crackle, saveCard, setSound, useHold, type T } from './extras'
+import { Celebration, crackle, saveCard, setSound, type T } from './extras'
 import Sky, { COLORS, SHAPES, Fanush, Release } from './Scene'
 
 type Lantern = { id: string; style: number }
@@ -28,7 +28,13 @@ export default function App() {
   const [audio, setAudio] = useState(false)
   const t: T = (en, b) => (bn ? b : en)
   const form = useRef<HTMLFormElement>(null)
-  const hold = useHold(() => form.current?.requestSubmit())
+  const [starter, setStarter] = useState(-1)
+  const prompts = [
+    ['Something I am ready to leave behind…', 'যা পেছনে ফেলে যেতে চাই…'],
+    ['A hope I am carrying into 2027…', '২০২৭-এ যে আশাটি সঙ্গে নিতে চাই…'],
+    ['Someone I am grateful for…', 'যার প্রতি আমি কৃতজ্ঞ…'],
+    ['A promise I want to make to myself…', 'নিজেকে যে প্রতিশ্রুতি দিতে চাই…'],
+  ] as const
 
   async function load() {
     if (!supabase) return
@@ -84,9 +90,10 @@ export default function App() {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!msg.trim()) return setNote('Write a message first.')
-    if (!supabase) return setNote('Add your Supabase settings to .env first.')
+    if (!msg.trim()) return setNote(t('Write a message first.', 'আগে কিছু লিখুন.'))
     const f = Object.fromEntries(new FormData(e.currentTarget))
+    if (named && !String(f.name ?? '').trim()) return setNote(t('Add your name or turn off the name option.', 'নাম লিখুন অথবা নাম যুক্ত করার অপশনটি বন্ধ করুন।'))
+    if (!supabase) return setNote(t('The message service is not configured yet.', 'বার্তা পাঠানোর ব্যবস্থা এখনো প্রস্তুত নয়।'))
     setBusy(true); setNote('')
     const { error } = await supabase.functions.invoke('submit-message', {
       body: { message: msg, anonymous: !named, name: named ? f.name ?? '' : '', category: f.category, location: '', website: f.website, style },
@@ -98,7 +105,7 @@ export default function App() {
         : body?.error === 'duplicate' ? t(errors.duplicate, 'এই কথাগুলো আপনি আগেই উড়িয়েছেন।')
         : t('Your Fanush could not be sent. Please try again.', 'ফানুসটি পাঠানো যায়নি। আবার চেষ্টা করুন।'))
     }
-    await load(); setMsg(''); dialog.current?.close(); setSent(style); setStage('releasing'); crackle()
+    await load(); setMsg(''); setStarter(-1); dialog.current?.close(); setSent(style); setStage('releasing'); crackle()
   }
 
   return <main lang={bn ? 'bn' : 'en'}>
@@ -108,7 +115,7 @@ export default function App() {
       <button aria-pressed={audio} onClick={() => { setSound(!audio); setAudio(!audio) }}>{audio ? t('Sound on', 'শব্দ চালু') : t('Sound off', 'শব্দ বন্ধ')}</button>
     </div>
     {stage === 'sky' && <Sky styles={list.map(l => l.style)} />}
-    {stage === 'releasing' ? <Release style={sent} /> : stage === 'home' ? <Home t={t} online={online} onRelease={() => { setNote(''); dialog.current?.showModal() }} /> : <section className="hero">
+    {stage === 'releasing' ? <><Release style={sent} /><button className="release-skip" onClick={() => setStage('sky')}>{t('Skip animation', 'অ্যানিমেশন এড়িয়ে যান')}</button></> : stage === 'home' ? <Home t={t} online={online} onRelease={() => { setNote(''); dialog.current?.showModal() }} /> : <section className="hero">
       
       <p className="count-big">{total.toLocaleString(bn ? 'bn-BD' : 'en')} {t(total === 1 ? 'Fanush released' : 'Fanushes released', 'টি ফানুস উড়েছে')}</p>
       <p>{t('Your words are now part of the sky.', 'আপনার কথা এখন আকাশের অংশ।')}</p>
@@ -119,25 +126,39 @@ export default function App() {
       </div>
     </section>}
     <dialog ref={dialog}>
-      <form ref={form} onSubmit={submit}>
-        <h2>{t('Make your Fanush', 'আপনার ফানুস বানান')}</h2>
-        <div style={{ filter: `brightness(${1 + hold.heat * .6}) drop-shadow(0 0 ${hold.heat * 30}px #ffb45b)` }}><Fanush style={style} className="preview" /></div>
+      <form ref={form} className="composer" onSubmit={submit}>
+        <div className="composer-heading">
+          <span className="composer-kicker">{t('A PRIVATE MOMENT', 'একান্ত কিছু মুহূর্ত')}</span>
+          <h2>{t('Give your words a little light.', 'আপনার কথায় জ্বালান একটুখানি আলো।')}</h2>
+          <p>{t('Write what you want to leave in the night. There is no perfect way to say it.', 'রাতের আকাশে যা রেখে যেতে চান, লিখে ফেলুন। বলার কোনো নির্দিষ্ট ধরন নেই।')}</p>
+        </div>
+        <div className="composer-preview"><Fanush style={style} className="preview" /><span>{t('Choose a lantern', 'আপনার ফানুস বেছে নিন')}</span></div>
         <div className="picks" role="group" aria-label="Colour">
           {COLORS.map((c, i) => <button type="button" key={c} className="dot" style={{ background: c }} aria-label={['Amber', 'Rose', 'Jade', 'Violet'][i]} aria-pressed={color === i} onClick={() => setColor(i)} />)}
         </div>
         <div className="picks" role="group" aria-label="Shape">
           {SHAPES.map((s, i) => <button type="button" key={s.name} className="chip" aria-pressed={shape === i} onClick={() => setShape(i)}>{t(s.name, ['ক্লাসিক', 'গোল', 'লম্বা'][i])}</button>)}
         </div>
-        <label>{t('Your message', 'আপনার বার্তা')}<textarea rows={4} maxLength={500} required value={msg} onChange={e => setMsg(e.target.value)} /></label>
-        <small>{msg.length}/500</small>
+                <div className="prompt-section">
+          <span className="field-caption">{t('NEED A STARTING POINT?', 'কীভাবে শুরু করবেন ভাবছেন?')}</span>
+          <div className="prompt-list">
+            {prompts.map(([en, bn], i) => <button type="button" className="prompt-chip" key={en} aria-pressed={starter === i} onClick={() => setStarter(i)}>{t(en, bn)}</button>)}
+          </div>
+        </div>
+        <label className="message-field">{t('Your message', 'আপনার বার্তা')}
+          <textarea rows={5} maxLength={500} required value={msg} placeholder={starter < 0 ? t('Take your time. This message is only for you and the LUMORA administrator.', 'সময় নিয়ে লিখুন। এই বার্তাটি শুধু আপনি এবং LUMORA অ্যাডমিন দেখতে পারবেন।') : t(prompts[starter][0], prompts[starter][1])} onChange={e => setMsg(e.target.value)} />
+        </label>
+        <div className="message-meta"><span>{t('UP TO 500 CHARACTERS', 'সর্বোচ্চ ৫০০ অক্ষর')}</span><span className={msg.length > 450 ? 'near-limit' : ''}>{msg.length} / 500</span></div>
         <label>{t('Category', 'ধরন')}<select name="category">{['Wish', 'Dream', 'Gratitude', 'Regret', 'Confession', 'Hope', 'Other'].map(c => <option key={c} value={c}>{t(c, ({ Wish: 'ইচ্ছে', Dream: 'স্বপ্ন', Gratitude: 'কৃতজ্ঞতা', Regret: 'আক্ষেপ', Confession: 'স্বীকারোক্তি', Hope: 'আশা', Other: 'অন্যান্য' } as Record<string, string>)[c])}</option>)}</select></label>
-        <label className="row"><input type="checkbox" checked={named} onChange={e => setNamed(e.target.checked)} />{t('Share my name with the administrator', 'অ্যাডমিনকে আমার নাম জানান')}</label>
-        {named && <label>{t('Name', 'নাম')}<input name="name" maxLength={60} /></label>}
+                <label className="name-toggle"><input type="checkbox" checked={named} onChange={e => setNamed(e.target.checked)} /><span><strong>{t('Attach my name', 'আমার নাম যুক্ত করুন')}</strong><small>{t('Your name is visible only to the LUMORA administrator.', 'আপনার নাম শুধু LUMORA অ্যাডমিন দেখতে পারবেন।')}</small></span></label>
+        {named && <label className="name-field">{t('Your name', 'আপনার নাম')}<input name="name" maxLength={60} required placeholder={t('How should the administrator identify you?', 'অ্যাডমিন আপনাকে কী নামে চিনবেন?')} /></label>}
         <input name="website" className="trap" tabIndex={-1} autoComplete="off" aria-hidden />
-        <p className="soft">{t('Only the administrator can read your message.', 'শুধু অ্যাডমিন আপনার বার্তা পড়তে পারবেন।')}</p>
-        {note && <p role="alert">{note}</p>}
-        <button type="button" className="hold" disabled={busy} {...hold.events}>{busy ? t('Releasing…', 'উড়ছে…') : hold.heat === 1 ? t('Let go!', 'ছেড়ে দিন!') : t('Press and hold, then let go', 'চেপে ধরে রাখুন, তারপর ছাড়ুন')}</button>
-        <button type="button" className="chip" onClick={() => dialog.current?.close()}>{t('Close', 'বন্ধ করুন')}</button>
+                <div className="privacy-assurance"><span aria-hidden>✦</span><p><strong>{t('Private by design.', 'গোপনীয়তাই অগ্রাধিকার।')}</strong> {t('Your message is never shown in the public sky. Only its lantern is shared.', 'আপনার বার্তা কখনো সবার আকাশে দেখানো হবে না। শুধু ফানুসটি সবার সঙ্গে ভাগ হবে।')}</p></div>
+        {note && <p className="form-note" role="alert">{note}</p>}
+        <div className="composer-actions">
+          <button type="button" className="composer-cancel" onClick={() => dialog.current?.close()}>{t('Not now', 'এখন নয়')}</button>
+          <button type="submit" className="composer-submit" disabled={busy || !msg.trim()}>{busy ? t('Preparing your lantern…', 'ফানুস প্রস্তুত হচ্ছে…') : t('Release into the sky', 'আকাশে ছেড়ে দিন')} <span aria-hidden>↗</span></button>
+        </div>
       </form>
     </dialog>
   </main>
