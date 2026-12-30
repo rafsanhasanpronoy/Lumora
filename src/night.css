@@ -92,11 +92,11 @@
 .release .flying{
   left:50%;transform:translateX(-50%);
   animation-name:lumora-slow-rise,lantern-breath;
-  animation-duration:12.5s,2.8s;
-  animation-timing-function:cubic-bezier(.38,.02,.32,1),ease-in-out;
+  animation-duration:24s,3.2s;
+  animation-timing-function:linear,ease-in-out;
   animation-fill-mode:both,both;animation-iteration-count:1,infinite;
 }
-.release .hands,.release .left{animation-duration:12.5s}
+.release .hands,.release .left{animation-duration:24s}
 .release::before{
   background:
     radial-gradient(ellipse at 76% 22%,#c4d5df18 0,transparent 30%),
@@ -106,22 +106,24 @@
   filter:blur(20px);
 }
 @keyframes lumora-slow-rise{
-  0%{translate:0 58vh;opacity:0;scale:.94}
-  9%{translate:0 0;opacity:1;scale:1}
-  25%{translate:-1.2vw -7vh;opacity:1;scale:1}
-  48%{translate:1.1vw -27vh;opacity:1;scale:.91}
-  72%{translate:-.8vw -52vh;opacity:1;scale:.78}
-  100%{translate:1.4vw -88vh;opacity:.78;scale:.58}
+  0%{translate:0 0;opacity:0;scale:1}
+  8%{translate:0 0;opacity:1;scale:1}
+  22%{translate:-.35vw -2vh;opacity:1;scale:.99}
+  42%{translate:.55vw -12vh;opacity:1;scale:.95}
+  66%{translate:-.45vw -31vh;opacity:1;scale:.86}
+  84%{translate:.6vw -49vh;opacity:.94;scale:.77}
+  100%{translate:-.5vw -68vh;opacity:.78;scale:.68}
 }
 @media(max-width:760px){
   .release .flying{left:50%;transform:translateX(-50%)}
   @keyframes lumora-slow-rise{
-    0%{translate:0 58vh;opacity:0;scale:.94}
-    9%{translate:0 0;opacity:1;scale:1}
-    25%{translate:-1vw -6vh;opacity:1;scale:1}
-    48%{translate:1vw -24vh;opacity:1;scale:.9}
-    72%{translate:-.8vw -48vh;opacity:1;scale:.76}
-    100%{translate:1vw -82vh;opacity:.78;scale:.56}
+    0%{translate:0 0;opacity:0;scale:1}
+    8%{translate:0 0;opacity:1;scale:1}
+    22%{translate:-.3vw -2vh;opacity:1;scale:.99}
+    42%{translate:.5vw -11vh;opacity:1;scale:.94}
+    66%{translate:-.4vw -28vh;opacity:1;scale:.84}
+    84%{translate:.5vw -45vh;opacity:.94;scale:.74}
+    100%{translate:-.4vw -62vh;opacity:.78;scale:.65}
   }
 }
 @media(prefers-reduced-motion:reduce){
