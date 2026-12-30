@@ -84,27 +84,17 @@ function backdrop(w: number, h: number, compact = false) {
   return c
 }
 
-function Night({ styles }: { styles: number[] }) {
-  const ref = useRef<HTMLCanvasElement>(null), list = useRef(styles)
-  list.current = styles
+type SkyLantern = { id: string; style: number; seed: number; created_at: string }
+
+function Night({ lanterns }: { lanterns: SkyLantern[] }) {
+  const ref = useRef<HTMLCanvasElement>(null), list = useRef(lanterns)
+  list.current = lanterns
   useEffect(() => {
     const c = ref.current!
     const x = c.getContext('2d', { alpha: false, desynchronized: true })
     if (!x) return
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const compact = matchMedia('(max-width: 700px)')
-    const params = Array.from({ length: 60 }, (_, i) => {
-      const r = rng(i * 977 + 11); r(); r()
-      const depth = r()
-      return {
-        x: (i * .618 + .07) % 1, y: r(), size: r(), depth,
-        phase: r() * Math.PI * 2,
-        speed: 5 + depth * 15 + r() * 4,
-        drift: 5 + depth * 22 + r() * 8,
-        sway: .35 + r() * .7,
-        turn: .018 + r() * .045,
-      }
-    })
     let bg: HTMLCanvasElement
     let frame = 0
     let width = 0, height = 0, dpr = 1
@@ -152,21 +142,29 @@ function Night({ styles }: { styles: number[] }) {
       }
 
       // Draw distant lanterns first; nearer ones overlap them naturally.
-      const current = list.current.slice(0, compact.matches ? 18 : 60)
-        .map((style, i) => ({ style, p: params[i] }))
-        .sort((a, b) => a.p.depth - b.p.depth)
+      const current = list.current.slice(0, compact.matches ? 18 : 60).map(lantern => {
+        const seed = Number.isFinite(lantern.seed) ? lantern.seed : 1
+        const r = rng(Math.abs(seed % 2147483646) + 1)
+        const depth = .12 + r() * .88
+        const created = Date.parse(lantern.created_at)
+        const elapsed = Number.isFinite(created) ? Math.max(0, (Date.now() - created) / 1000) : 0
+        const speed = 3.2 + depth * 3.8 + r() * 1.2
+        const travel = height * (.82 + depth * .42) + 100
+        const progress = (elapsed * speed) % travel
+        return { style: lantern.style, depth, x: r(), size: r(), phase: r() * Math.PI * 2, sway: .25 + r() * .5, turn: .012 + r() * .025, speed, travel, progress }
+      }).sort((a, b) => a.depth - b.depth)
 
-      current.forEach(({ style, p }) => {
+      current.forEach((p) => {
+        const style = p.style
         const depth = p.depth
         const perspective = .34 + depth * 1.08
         const scale = Math.min(1, width / 900 + .35)
         const s = (27 + p.size * 34) * perspective * scale
-        const horizon = height * (.77 + depth * .045)
-        const travel = height * (.62 + depth * .48) + s
-        const progress = (p.y * travel + t * p.speed) % travel
+        const horizon = height * (.78 + depth * .04)
+        const progress = (p.progress + t * p.speed) % p.travel
         const y = horizon + s * .35 - progress
         const wind = Math.sin(t * .19 + p.phase * .3) * (8 + depth * 13)
-        const px = p.x * width + wind + Math.sin(t * p.sway + p.phase) * p.drift
+        const px = p.x * width + wind + Math.sin(t * p.sway + p.phase) * (5 + depth * 14)
         const rotation = Math.sin(t * .43 + p.phase) * p.turn + Math.sin(t * .13 + p.phase) * .018
         const far = depth < .28
         const alpha = far ? .42 + depth * .9 : .78 + depth * .22
@@ -252,7 +250,7 @@ function Hand() {
 
 export function Release({ style }: { style: number }) {
   return <div className="release" aria-hidden>
-    <Night styles={[]} />
+    <Night lanterns={[]} />
     <Fanush style={style} className="flying" />
     <svg viewBox="0 0 240 150" className="hands">
       <defs>
@@ -265,6 +263,6 @@ export function Release({ style }: { style: number }) {
   </div>
 }
 
-export default function Sky({ styles }: { styles: number[] }) {
-  return <div className="sky"><Night styles={styles.slice(0, 60)} /></div>
+export default function Sky({ lanterns }: { lanterns: SkyLantern[] }) {
+  return <div className="sky"><Night lanterns={lanterns.slice(0, 60)} /></div>
 }
