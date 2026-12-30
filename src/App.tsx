@@ -120,9 +120,10 @@ export default function App() {
       <p className="count-big">{total.toLocaleString(bn ? 'bn-BD' : 'en')} {t(total === 1 ? 'Fanush released' : 'Fanushes released', 'টি ফানুস উড়েছে')}</p>
       <p>{t('Your words are now part of the sky.', 'আপনার কথা এখন আকাশের অংশ।')}</p>
       <p className="online-count"><span />{online.toLocaleString(bn ? 'bn-BD' : 'en')} {t('here now', 'জন এখন অনলাইনে')}</p>
-      <div className="actions">
-      <button onClick={() => { setNote(''); dialog.current?.showModal() }}>{t('Release another', 'আরেকটি ওড়ান')}</button>
-      <button className="ghost" onClick={() => saveCard(sent, t)}>{t('Save keepsake card', 'স্মৃতি কার্ড সেভ করুন')}</button>
+      <div className="actions post-release-actions">
+        <button onClick={() => { setNote(''); dialog.current?.showModal() }}>{t('Release another', 'আরেকটি ওড়ান')}</button>
+        <button className="ghost" onClick={() => saveCard(sent, t)}>{t('Save keepsake card', 'স্মৃতি কার্ড সেভ করুন')}</button>
+        <button className="back-home" onClick={() => setStage('home')}>{t('Back to home', 'হোমে ফিরে যান')}</button>
       </div>
     </section>}
     <dialog ref={dialog}>
