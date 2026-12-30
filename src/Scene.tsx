@@ -61,7 +61,7 @@ function backdrop(w: number, h: number, compact = false) {
   const way = (t: number, spread: number) => [w * (.4 + t * .22) + (r() - .5) * spread, h * t * .85 + (r() - .5) * spread] as const
   for (let i = 0; i < (compact ? 90 : 260); i++) { const [a, b] = way(r(), 130 * u); radial(x, a, b, (15 + r() * 55) * u, ['#7f9fb814', '#c9ad9212', '#4a6f9516'][i % 3]) }
   for (let i = 0; i < (compact ? 32 : 90); i++) { const [a, b] = way(r(), 60 * u); radial(x, a, b, (6 + r() * 24) * u, '#06101c55') }
-  for (let i = 0; i < (compact ? 850 : 2600); i++) {
+  for (let i = 0; i < (compact ? 560 : 2600); i++) {
     const [a, b] = i < 1400 ? way(r(), 260 * u * r()) : [r() * w, r() * h * .85]
     x.globalAlpha = .2 + r() * .7; x.fillStyle = r() > .85 ? '#ffe3c2' : '#e8f0ff'
     const s = r() > .985 ? 2.2 : .4 + r(); x.fillRect(a, b, s, s)
@@ -80,7 +80,7 @@ function backdrop(w: number, h: number, compact = false) {
   })
   const water = x.createLinearGradient(0, shore, 0, h); water.addColorStop(0, '#102a38'); water.addColorStop(1, '#030a12')
   x.fillStyle = water; x.fillRect(0, shore, w, h - shore)
-  for (let n = 0; n < (compact ? 55 : 160); n++) { x.fillStyle = r() > .9 ? '#ffd9a022' : '#a8c4d418'; x.fillRect(r() * w, shore + r() * (h - shore), 8 + r() * 50, 1) }
+  for (let n = 0; n < (compact ? 36 : 160); n++) { x.fillStyle = r() > .9 ? '#ffd9a022' : '#a8c4d418'; x.fillRect(r() * w, shore + r() * (h - shore), 8 + r() * 50, 1) }
   return c
 }
 
@@ -100,12 +100,12 @@ function Night({ styles }: { styles: number[] }) {
     let bg: HTMLCanvasElement
     let frame = 0
     let width = 0, height = 0, dpr = 1
-    let running = false
+    let running = false\n    let lastPaint = 0
 
     const size = () => {
       width = window.innerWidth
       height = window.innerHeight
-      dpr = Math.min(window.devicePixelRatio || 1, compact.matches ? 1.15 : 1.5)
+      dpr = Math.min(window.devicePixelRatio || 1, compact.matches ? 1.1 : 1.5)
       c.width = Math.round(width * dpr)
       c.height = Math.round(height * dpr)
       c.style.width = width + 'px'
@@ -117,7 +117,7 @@ function Night({ styles }: { styles: number[] }) {
     const draw = (ms: number) => {
       const t = reduced.matches ? 0 : ms / 1000
       x.drawImage(bg, 0, 0, width, height)
-      const current = list.current.slice(0, compact.matches ? 24 : 60)
+      const current = list.current.slice(0, compact.matches ? 18 : 60)
       current.forEach((style, i) => {
         const p = params[i]
         const near = i % (compact.matches ? 11 : 9) === 0
