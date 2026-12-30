@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import './home.css'
 import { MIDNIGHT, type T } from './extras'
-import { Fanush } from './Scene'
+import { SkyScene } from './Scene'
 
 export default function Home({ onRelease, t }: { onRelease: () => void; t: T }) {
   const [now, setNow] = useState(Date.now())
@@ -11,17 +11,7 @@ export default function Home({ onRelease, t }: { onRelease: () => void; t: T }) 
   const two = (n: number) => String(n).padStart(2, '0')
 
   return <section className="home">
-    <div className="home-sky" aria-hidden="true">
-      <div className="moon" />
-      <div className="distant-ridge" />
-      <div className="middle-ridge" />
-      <div className="foreground-ridge" />
-      <div className="waterline" />
-      <div className="home-lantern lantern-one"><Fanush style={0} /></div>
-      <div className="home-lantern lantern-two"><Fanush style={5} /></div>
-      <div className="home-lantern lantern-three"><Fanush style={2} /></div>
-      <div className="home-lantern lantern-four"><Fanush style={8} /></div>
-    </div>
+    <SkyScene home />
 
     <header className="home-header">
       <a className="brand" href="/" aria-label="LUMORA home"><img className="logo" src="/logo.png" alt="LUMORA" /></a>
