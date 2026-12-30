@@ -92,11 +92,11 @@
 .release .flying{
   left:50%;transform:translateX(-50%);
   animation-name:lumora-slow-rise,lantern-breath;
-  animation-duration:24s,3.2s;
+  animation-duration:12s,3.2s;
   animation-timing-function:linear,ease-in-out;
   animation-fill-mode:both,both;animation-iteration-count:1,infinite;
 }
-.release .hands,.release .left{animation-duration:24s}
+.release .hands,.release .left{animation-duration:12s}
 .release::before{
   background:
     radial-gradient(ellipse at 76% 22%,#c4d5df18 0,transparent 30%),
