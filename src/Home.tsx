@@ -3,7 +3,7 @@ import './home.css'
 import { MIDNIGHT, type T } from './extras'
 import { Fanush } from './Scene'
 
-export default function Home({ onRelease, t }: { onRelease: () => void; t: T }) {
+export default function Home({ onRelease, t, online }: { onRelease: () => void; t: T; online: number }) {
   const [now, setNow] = useState(Date.now())
   const [privacy, setPrivacy] = useState(false)
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id) }, [])
@@ -43,6 +43,7 @@ export default function Home({ onRelease, t }: { onRelease: () => void; t: T }) 
     <footer className="home-footer">
       <span className="footer-manifesto">{t('Some words are meant to fly.', 'কিছু কথা উড়ে যাওয়ার জন্যই।')}</span>
       <span className="countdown"><span className="countdown-dot" />{left > 0 ? `${two(Math.floor(left / 3600))}:${two(Math.floor(left / 60) % 60)}:${two(left % 60)} ${t('UNTIL THE NEW YEAR', 'নতুন বছর আসতে বাকি')}` : t('WELCOME TO 2027', 'স্বাগতম ২০২৭')}</span>
+      <span className="online-count"><span />{online.toLocaleString()} {t('HERE NOW', 'জন অনলাইনে')}</span>
     </footer>
   </section>
 }
