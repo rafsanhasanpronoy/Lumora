@@ -1,7 +1,4 @@
-import { useEffect, useRef, useMemo } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { Stars } from '@react-three/drei'
-import * as THREE from 'three'
+import { useEffect, useRef } from 'react'
 import './night.css'
 
 export const COLORS = ['#f29a3f', '#e27465', '#86bb9d', '#a294cf']
@@ -148,98 +145,6 @@ export function Release({ style }: { style: number }) {
   </div>
 }
 
-
-function Lantern3D({ index, style, count }: { index: number; style: number; count: number }) {
-  const group = useRef<THREE.Group>(null)
-  const materialColor = COLORS[style % COLORS.length]
-  const profile = useMemo(() => [
-    new THREE.Vector2(0, -1.12), new THREE.Vector2(.43, -1.08),
-    new THREE.Vector2(.62, -.65), new THREE.Vector2(.72, -.05),
-    new THREE.Vector2(.66, .55), new THREE.Vector2(.48, .94),
-    new THREE.Vector2(0, 1.02),
-  ], [])
-  const geometry = useMemo(() => new THREE.LatheGeometry(profile, 32), [profile])
-  useFrame(({ clock }) => {
-    if (!group.current) return
-    const t = clock.elapsedTime
-    const phase = index * 1.731
-    const spread = count > 1 ? index / (count - 1) : .5
-    group.current.position.x = (spread - .5) * 13 + Math.sin(t * .22 + phase) * (.45 + (index % 3) * .15)
-    group.current.position.y = -2.4 + ((t * (.22 + (index % 4) * .035) + index * 1.31) % 8.2)
-    group.current.position.z = -1.5 - (index % 7) * 1.12
-    group.current.rotation.z = Math.sin(t * .48 + phase) * .11
-    group.current.rotation.x = Math.cos(t * .3 + phase) * .045
-  })
-  const scale = .35 + (index % 4) * .11
-  return <group ref={group} scale={scale}>
-    <mesh geometry={geometry}>
-      <meshPhysicalMaterial color={materialColor} emissive={materialColor} emissiveIntensity={.34} roughness={.72} metalness={.04} side={THREE.DoubleSide} transparent opacity={.9} />
-    </mesh>
-    <mesh position={[0, -1.02, 0]}>
-      <cylinderGeometry args={[.48, .48, .055, 32]} />
-      <meshStandardMaterial color="#8a4a20" emissive="#ff9c38" emissiveIntensity={1.4} />
-    </mesh>
-    <mesh position={[0, -.63, 0]}>
-      <coneGeometry args={[.13, .43, 12]} />
-      <meshBasicMaterial color="#fff0b4" />
-    </mesh>
-    <pointLight position={[0, -.55, 0]} color="#ffad50" intensity={2.2} distance={5} decay={2} />
-  </group>
-}
-
-function Landscape() {
-  const terrain = useMemo(() => {
-    const geometry = new THREE.PlaneGeometry(90, 28, 140, 42)
-    const pos = geometry.attributes.position
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getY(i)
-      const ridge = Math.sin(x * .105) * .65 + Math.sin(x * .29 + 1.4) * .24
-      const depth = Math.max(0, (z + 14) / 28)
-      pos.setZ(i, ridge * depth + Math.sin(x * .055 + z * .12) * .13)
-    }
-    geometry.computeVertexNormals()
-    return geometry
-  }, [])
-  return <>
-    <mesh geometry={terrain} position={[0, -2.45, -13]} rotation={[-Math.PI / 2, 0, 0]}>
-      <meshStandardMaterial color="#102b37" roughness={1} />
-    </mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.72, -1]}>
-      <planeGeometry args={[100, 100]} />
-      <meshPhysicalMaterial color="#071a29" roughness={.24} metalness={.42} />
-    </mesh>
-    <pointLight position={[4, 1, -5]} color="#d79b62" intensity={12} distance={24} />
-  </>
-}
-
-function CameraDrift() {
-  useFrame(({ camera, clock }) => {
-    const t = clock.elapsedTime
-    camera.position.x = Math.sin(t * .11) * .28
-    camera.position.y = 2.1 + Math.sin(t * .17) * .12
-    camera.lookAt(0, 1.1, -5)
-  })
-  return null
-}
-
-export function SkyScene({ styles = [], home = false }: { styles?: number[]; home?: boolean }) {
-  const count = home ? 13 : Math.max(18, Math.min(styles.length, 70))
-  const lanternStyles = home ? Array.from({ length: count }, (_, i) => [0, 5, 2, 8][i % 4]) : (styles.length ? styles : Array.from({ length: count }, (_, i) => [0, 5, 2, 8][i % 4]))
-  return <div className={home ? 'scene3d scene3d-home' : 'scene3d'} aria-hidden="true">
-    <Canvas camera={{ position: [0, 2.1, 10], fov: 48 }} dpr={[1, 1.6]} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => gl.setClearColor('#071426', 1)}>
-      <color attach="background" args={['#071426']} />
-      <fog attach="fog" args={['#091a2b', 13, 34]} />
-      <ambientLight intensity={.72} />
-      <directionalLight position={[-5, 8, 4]} intensity={1.25} color="#9eb9d2" />
-      <pointLight position={[0, 5, -8]} intensity={18} color="#d59c69" distance={30} />
-      <Stars radius={75} depth={48} count={1800} factor={3} saturation={.15} fade speed={.22} />
-      <Landscape />
-      <CameraDrift />
-      {lanternStyles.map((style, index) => <Lantern3D key={index} index={index} style={style} count={lanternStyles.length} />)}
-    </Canvas>
-  </div>
-}
-
 export default function Sky({ styles }: { styles: number[] }) {
-  return <SkyScene styles={styles} />
+  return <div className="sky"><Night styles={styles.slice(0, 60)} /></div>
 }
